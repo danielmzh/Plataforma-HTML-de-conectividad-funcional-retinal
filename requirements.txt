@@ -1,0 +1,4 @@
+# Entorno comprobado: Python 3.13.5. El HTML y su ensamblado no necesitan estos paquetes.
+numpy==2.2.4
+scipy==1.15.3
+h5py==3.15.1

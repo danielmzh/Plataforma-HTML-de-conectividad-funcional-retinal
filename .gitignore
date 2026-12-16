@@ -1,0 +1,8 @@
+/datos/cache/
+/pruebas/reportes/
+__pycache__/
+*.tmp
+/.venv/
+/.work/
+/datos/originales/
+*.py[cod]

@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explorador local de conectividad retinal, polaridad, transiencia y comparación entre clases.">
+<title>Retina · Conectividad y respuesta</title>
+<style>
+:root{color-scheme:light;--ink:#172f43;--muted:#526879;--line:#d9e3eb;--accent:#006c80;--back:#f0f5f8;--navy:#102a40;--off:#bb5a49;--on:#3977a5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--back);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,select,input[type=file]{cursor:pointer}button,select,input[type=text],input[type=number]{border:1px solid #b3c5d2;border-radius:7px;padding:.55rem .7rem;background:white;color:var(--ink)}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23526879' fill='none' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .55rem center;padding-right:2rem}button:hover{border-color:var(--accent);background:#eff8fa}button:disabled{cursor:default;opacity:.5}button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:hover{background:#005566}input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #cf9d25;outline-offset:2px}a{color:#00677e}header{background:var(--navy);color:white;padding:1.6rem max(1.2rem,calc((100vw - 1460px)/2));border-bottom:4px solid #43b7bc}header .eyebrow{color:#8ed8db;letter-spacing:.1em;text-transform:uppercase;font-size:.875rem}h1{font-weight:650;font-size:clamp(1.7rem,3vw,2.55rem);margin:.25rem 0}header p{color:#c6d7e4;margin:.4rem 0;max-width:70rem}.topline{display:flex;align-items:center;justify-content:space-between;gap:1rem}.local{border:1px solid #537186;padding:.3rem .7rem;border-radius:6px;white-space:nowrap;font-size:.875rem}nav{display:flex;gap:1.3rem;flex-wrap:wrap;margin-top:1.2rem}nav a{color:#d3eff1;text-decoration:none}nav a:hover{text-decoration:underline}main{max-width:1500px;margin:auto;padding:1.5rem 1.2rem 3rem}section[id]{scroll-margin-top:1rem}.card{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #102a4005;padding:1.25rem;margin-bottom:1.2rem}.sectiontitle{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.8rem}h2{font-size:1.4rem;line-height:1.3;margin:.2rem 0}h3{font-size:1.1rem;margin:.7rem 0}.muted{color:var(--muted);font-size:.9rem}.controls{display:flex;gap:.85rem;align-items:end;flex-wrap:wrap}label{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem;color:#344f64}.controls label{flex:1;min-width:140px}.controls label.wide{flex:1.5;min-width:210px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:1.2rem}.graph-card{padding:0;overflow:hidden}.graph-head{padding:1.1rem 1.25rem .4rem}.badge{font-size:.875rem;border:1px solid #bbd8de;color:#006577;background:#edf8fa;border-radius:5px;padding:.15rem .5rem}.metrics{display:flex;gap:1.4rem;flex-wrap:wrap;margin:.8rem 0}.metric strong{display:block;font-size:1.35rem;font-weight:650}.metric span{font-size:.875rem;color:var(--muted)}.canvas-wrap{position:relative;margin:0 .4rem}canvas{display:block;width:100%;height:auto;aspect-ratio:900/640;background:white}.graph-legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.875rem;padding:.5rem 1.25rem .7rem;color:#425b6b}.swatch{display:inline-block;width:1rem;height:.23rem;margin-right:.35rem;vertical-align:middle}.positive{background:var(--on)}.negative{background:var(--off)}.hint{margin:0;padding:.6rem 1.25rem 1rem;color:var(--muted);font-size:.875rem;min-height:3rem}.side label{margin:.7rem 0}.side input[type=number]{width:100%}.cutoffs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.spectrum{height:12px;border-radius:8px;margin:1rem 0 .25rem;background:linear-gradient(90deg,var(--off),#dbe2e7,var(--on))}.legendlabels{display:flex;justify-content:space-between;font-size:.875rem}.notice{background:#fff8e9;border:1px solid #ebd6a7;border-radius:8px;padding:.8rem 1rem;font-size:.9rem;margin:.8rem 0}.info{background:#eef7fa;border-color:#c6e0e8}.error{color:#a12628}.timeline{border-top:1px solid var(--line);padding:1rem 1.25rem}.timeline input[type=range]{width:100%;accent-color:var(--accent)}.playrow{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}.playrow label{flex-direction:row;align-items:center}.playrow output{margin-left:auto;font-variant-numeric:tabular-nums}.full{width:100%}.scroll{overflow:auto;max-height:460px}table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:.65rem .7rem;text-align:left;border-bottom:1px solid #e2e9ef;white-space:nowrap}th{position:sticky;top:0;background:#f3f7fa;font-weight:600}tbody tr:hover{background:#f6fafb}td .node-button{padding:.1rem .3rem;border:0;background:transparent;text-decoration:underline;color:#006b80}td .chip{border-radius:5px;padding:.1rem .4rem;border:1px solid #ddd}code{background:#eaf1f5;border-radius:4px;padding:.1rem .3rem;font-size:.9em}.formula{font-family:ui-monospace,monospace;background:#f2f6f8;border-radius:6px;padding:.75rem;overflow:auto;font-size:.9rem}.formulas{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}details{border-top:1px solid var(--line);padding-top:.7rem;margin-top:.7rem}summary{cursor:pointer;font-weight:550}.filebox{border:1px dashed #8baab9;padding:1rem;border-radius:9px;background:#f8fcfd}.filebox input{max-width:100%;font-size:.9rem}.stat-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,1fr);gap:1rem}.stat-result{margin-top:1rem}.stat-plot{min-height:100px;overflow:auto}.stat-plot svg{display:block;width:100%;min-width:450px}footer{color:var(--muted);font-size:.875rem;margin-top:2rem}.selected-row{background:#fff4d9!important}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}#exportError:empty{display:none}@media(max-width:1050px){.grid{grid-template-columns:minmax(0,1fr) 285px}.formulas{grid-template-columns:1fr}.stat-layout{grid-template-columns:1fr}}@media(max-width:780px){.grid{grid-template-columns:1fr}.topline{align-items:start}.local{display:none}header{padding:1.2rem}main{padding:1rem .65rem}.controls label{min-width:130px}.card{padding:1rem}.graph-card{padding:0}.side{order:2}.metrics{gap:1rem}.metric strong{font-size:1.1rem}nav{gap:1rem}.playrow output{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.node-legend{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:0 1.25rem .5rem;font-size:.875rem;color:#425b6b}.node-key{display:inline-flex;align-items:center;gap:.4rem}.node-dot{display:inline-block;border-radius:50%;background:linear-gradient(90deg,var(--off),#dbe2e7,var(--on));border:2px solid #000;flex-shrink:0}.node-tooltip{position:absolute;z-index:1;pointer-events:none;width:max-content;max-width:min(280px,calc(100% - 16px));padding:.35rem .55rem;border-radius:5px;background:#102a40;color:white;font-size:.8rem;line-height:1.4;box-shadow:0 2px 6px #102a4020}.side .checkline{flex-direction:row;align-items:center;gap:.55rem}.checkline input{accent-color:#16803c}
+.stimulus-preview{position:absolute;right:10px;top:10px;width:190px;max-width:28%;padding:.55rem;border:1px solid #bfced8;border-radius:8px;background:#fff;box-shadow:0 2px 8px #102a4012;font-size:.75rem;line-height:1.35}.stimulus-preview header{display:flex;justify-content:space-between;gap:.4rem;padding:0 0 .4rem;border:0;background:none;color:var(--ink);font-size:.75rem}.stimulus-preview canvas,.stimulus-preview video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#20242a}.stimulus-preview p{margin:.35rem 0 0;overflow-wrap:anywhere}.stimulus-preview .source{color:var(--muted);font-size:.7rem}.stimulus-preview[hidden],.stimulus-preview canvas[hidden],.stimulus-preview video[hidden]{display:none}.stimulus-controls{display:flex;align-items:end;gap:.8rem;flex-wrap:wrap;margin-top:.8rem}.stimulus-controls label{max-width:100%}.stimulus-controls input[type=file]{max-width:100%;font-size:.875rem}.stimulus-controls input[type=number]{width:180px}@media(max-width:1350px){.stimulus-preview{position:relative;inset:auto;max-width:100%;margin:.5rem auto}}
+.playrow .clock-speed{flex-wrap:wrap;max-width:100%}.clock-speed select{min-width:0;max-width:100%}#edgeLegend[hidden]{display:none}
+.edge-type-metrics{margin:.6rem 0 .8rem}.edge-type-metrics[hidden]{display:none}.edge-type-scroll{overflow-x:auto}.edge-type-metrics table{font-size:.85rem}.edge-type-metrics th,.edge-type-metrics td{padding:.4rem .5rem}.edge-type-metrics th:first-child,.edge-type-metrics td:first-child{white-space:normal}.edge-type-metrics p{margin:.5rem 0}.edge-type-metrics button{font-size:.85rem}
+</style>
+<style>
+#analisis .analysis-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0}#analisis .analysis-summary{display:flex;gap:1.5rem;flex-wrap:wrap;padding:.8rem 0}#analisis .analysis-summary strong{display:block;font-size:1.5rem}#analisis .analysis-summary span{font-size:.85rem;color:var(--muted)}#analisis .analysis-group{margin-top:1.4rem;border-top:2px solid var(--line);padding-top:.8rem}#analisis th,#analisis td{white-space:normal;min-width:90px;vertical-align:top}#analisis td:first-child{min-width:220px}#analisis td small{display:block;color:var(--muted);margin-top:.25rem}#analisis .analysis-n{min-width:145px}#analisis .analysis-n small{font-size:.73rem}#analisis .analysis-scroll{overflow:auto;max-height:620px}#analisis table{min-width:1000px}#analysisLog{white-space:pre-wrap;max-height:140px;overflow:auto}#analysisFilters{margin-top:1rem}#analysisResults h3{font-size:1.15rem}#analysisResults h4{font-size:1rem;margin:.3rem 0}#analysisPrintNote{display:none}#analisis .analysis-source{overflow-wrap:anywhere;font-size:.8rem}
+@media print{body.analysis-print{background:white;font-size:9pt}body.analysis-print>header,body.analysis-print main>*:not(#analisis),body.analysis-print #analisis .no-print,body.analysis-print #analisis>details{display:none!important}body.analysis-print main{padding:0;max-width:none}body.analysis-print #analisis{border:0;box-shadow:none;padding:0}body.analysis-print #analisis .analysis-scroll{overflow:visible;max-height:none}body.analysis-print #analisis table{min-width:0;font-size:7pt;table-layout:fixed}body.analysis-print #analisis th,body.analysis-print #analisis td{min-width:0;padding:.3rem;overflow-wrap:anywhere}body.analysis-print #analisis th{position:static}body.analysis-print #analisis tr{break-inside:avoid}body.analysis-print #analisis thead{display:table-header-group}body.analysis-print #analysisPrintNote{display:block}@page{size:A4 landscape;margin:12mm}}
+@media print{body.analysis-print #analisis table{line-height:1.25}body.analysis-print #analisis td small{font-size:6pt;margin-top:2pt}body.analysis-print #analisis th:nth-child(1){width:23%}body.analysis-print #analisis th:nth-child(2){width:14%}body.analysis-print #analisis th:nth-child(3){width:18%}body.analysis-print #analisis th:nth-child(4){width:14%}body.analysis-print #analisis th:nth-child(5){width:7%}body.analysis-print #analisis th:nth-child(6){width:10%}body.analysis-print #analisis th:nth-child(7){width:14%}}
+</style>
+</head>
+<body>
+<header><div class="topline"><div><div class="eyebrow">Proyecto Análisis Neuro · Retinas MEA</div><h1>Conectividad y respuesta celular</h1></div><span class="local">HTML local · sin conexión</span></div>
+<p>Explora las aristas, la polaridad ON/OFF y la transiencia. Sigue los cambios de las conexiones en el tiempo.</p>
+<nav aria-label="Apartados del laboratorio"><a href="#red">Gráficos de redes</a><a href="#analisis">Resultados por sexo y genotipo</a><a href="#importar">Importar datos</a><a href="#databaseSummary">Resumen de la base</a></nav>
+</header>
+<main>
+<section class="card" id="importar"><details style="border:0;margin:0;padding:0"><summary>Importar datos a la base procesada</summary>
+<p>Selecciona la carpeta completa de una preparación, por ejemplo <code>MR-0674</code>, con <code>sorting/</code>, <code>sync/</code> y su CSV de coordenadas. También se aceptan los nueve archivos normalizados.</p>
+<p class="notice info" id="importConnection" role="status">Para importar, abre el acceso <strong>Abrir laboratorio.desktop</strong> de esta carpeta. El laboratorio se inicia y abre la página automáticamente. Desde aquí podrás seleccionar la carpeta y procesarla.</p>
+<form id="importForm">
+<label class="filebox">Carpeta de la preparación<input id="importFolder" type="file" webkitdirectory directory multiple aria-describedby="importFilesNote"></label>
+<p class="muted" id="importFilesNote">Se copiarán sólo cuatro HDF5, cuatro CSV de eventos originales y un CSV de coordenadas. Los originales de la carpeta seleccionada se conservan.</p>
+<p class="muted">Si la preparación, el individuo o sus registros HDF5 ya existen, se avisa y se omite la importación. Cambiar el nombre de la carpeta no permite guardar los mismos datos otra vez.</p>
+<div class="controls" style="margin-top:1rem">
+<label>ID de preparación<input id="importId" type="text" required placeholder="MR-0700"></label>
+<label>Genotipo<input id="importGenotype" type="text" list="importGenotypes" maxlength="80" required placeholder="Existente o nuevo" aria-describedby="importGenotypeNote"><datalist id="importGenotypes"><option value="5xFAD"></option><option value="WT"></option></datalist></label>
+<label>Sexo<select id="importSex" required><option value="">Seleccionar</option><option value="hembra">Hembra</option><option value="macho">Macho</option></select></label>
+<label>Edad (meses, opcional)<input id="importAge" type="number" min="0" step="any"></label>
+</div>
+<p class="muted" id="importGenotypeNote">Elige un genotipo existente o escribe uno nuevo. Quedará disponible para futuras importaciones al registrar la muestra.</p>
+<details><summary>Identidad biológica y adquisición</summary><div class="controls" style="margin-top:.6rem">
+<label>Individuo biológico (opcional)<input id="importIndividual" type="text" placeholder="Por defecto, ID sin sufijo -t"></label>
+<label>Raw del chirp<input id="importChirpRaw" type="number" min="1" max="9999" step="1" value="6" required></label>
+</div><p class="muted">Barras: raw 8; tablero: raw 9; imágenes: raw 10. Otra preparación del mismo animal no se agrega como réplica independiente.</p></details>
+<p id="importPreviewNote" class="muted" role="status"></p><div class="scroll" id="importPreview" hidden></div>
+<div class="controls" style="margin-top:1rem"><button id="importSubmit" class="primary" type="submit" disabled>Importar y procesar</button><button id="importRecalculate" type="button" disabled>Recalcular base</button><button id="importReconnect" type="button">Volver a conectar</button><button id="importCancel" type="button" hidden>Cancelar transferencia</button><button id="importReload" class="primary" type="button" hidden>Cargar resultados actualizados</button><button id="importClose" type="button" hidden>Cerrar laboratorio</button></div>
+</form>
+<div id="importTask" hidden style="margin-top:1rem"><p id="importStatus" role="status" aria-live="polite"></p><progress id="importProgress" class="full" aria-label="Progreso de importación"></progress><details><summary>Detalle del procesamiento</summary><pre id="importLog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto"></pre></details></div>
+<p class="muted">La importación valida tiempos, protocolos e identidad, registra los archivos y recalcula redes, tablas y HTML. Puede tardar varios minutos y requerir recalcular otras muestras si cambia la exposición común. Los informes históricos conservan su cohorte original.</p>
+</details></section>
+<section class="card" id="red"><div class="sectiontitle"><h2>Explorar la red</h2><span class="badge" id="sampleBadge"></span></div>
+<div class="controls"><label class="wide">Preparación<select id="reg"></select></label><label>Estímulo<select id="protocol"></select></label><label>Condición<select id="condition"></select></label><label class="wide">Método<select id="method"></select></label><label>Vista<select id="view"><option value="static">Resultado global</option><option value="temporal">Temporal acumulado</option><option value="phase">Temporal por fase</option></select></label></div>
+<p class="muted">En Chirp, elige en Condición el registro completo o un tipo de estímulo para consultar su residual. En Resultado global, cada tipo ofrece BH como selección inicial y BY para comparar; el registro completo conserva BY. Temporal acumulado usa Pearson residual con BY; Temporal por fase usa Pearson residual local con BH como análisis de sensibilidad. En el resultado global de cada tipo puedes elegir la matriz descriptiva en Ubicación para ver también las correlaciones que no superan esos ajustes.</p>
+<p id="methodNote" class="muted"></p><p id="scopeNote" class="muted"></p></section>
+<div class="grid"><section class="card graph-card" aria-labelledby="graphTitle"><div class="graph-head"><div class="sectiontitle"><h2 id="graphTitle">Red funcional</h2><span class="badge" id="graphMode"></span></div>
+<div id="graphMetrics" class="metrics"></div><details id="edgeTypeMetrics" class="edge-type-metrics"><summary id="edgeTypeSummary">Densidad de aristas por tipo celular</summary><p id="edgeTypeCounts" class="muted"></p><div class="edge-type-scroll"><table aria-labelledby="edgeTypeSummary"><thead><tr><th scope="col">Tipo de conexión</th><th scope="col">Aristas</th><th scope="col">Posibles</th><th scope="col">Densidad</th></tr></thead><tbody id="edgeTypeRows"></tbody></table></div><p id="edgeTypeNote" class="muted"></p><button id="exportEdgeTypes" type="button">Exportar densidades</button></details><details id="literatureMetrics" class="edge-type-metrics"><summary>Topología y mezcla celular · métricas descriptivas</summary><div class="edge-type-scroll"><table><thead><tr><th scope="col">Métrica</th><th scope="col">Valor</th></tr></thead><tbody id="literatureRows"></tbody></table></div><p class="muted">Pares únicos de la red seleccionada, considerados sin dirección. Las distancias entre células desconectadas aportan cero a la eficiencia; células con menos de dos vecinos aportan cero al clustering. La mezcla usa el índice y los cortes elegidos, excluyendo células sin clasificación. «—» indica no estimable. Estas medidas dependen también del tamaño y de la densidad de la red.</p><p class="muted">Definiciones: <a href="https://doi.org/10.1016/j.neuroimage.2009.10.003" target="_blank" rel="noopener">Rubinov y Sporns</a>, <a href="https://doi.org/10.1103/PhysRevLett.87.198701" target="_blank" rel="noopener">Latora y Marchiori</a>, <a href="https://doi.org/10.1103/PhysRevE.67.026126" target="_blank" rel="noopener">Newman</a> y <a href="https://doi.org/10.1088/1742-5468/2005/02/P02001" target="_blank" rel="noopener">Guimerà y Amaral</a>. La participación se aplica aquí a categorías celulares predefinidas.</p></details><p class="notice" id="graphStatus" role="status" hidden></p></div><div class="canvas-wrap"><canvas id="network" width="900" height="640" role="img" aria-label="Red funcional; consulta los nodos con el mouse y exporta las conexiones en CSV."></canvas><div id="nodeTooltip" class="node-tooltip" role="tooltip" hidden></div><aside id="stimulusPreview" class="stimulus-preview" aria-label="Estímulo sincronizado" hidden><header><strong>Estímulo</strong><span id="stimulusClock"></span></header><canvas id="stimulusCanvas" width="240" height="135" role="img" aria-label="Esquema del estímulo según los eventos anotados; no contiene los fotogramas originales."></canvas><video id="stimulusVideo" muted playsinline preload="metadata" aria-label="Vídeo original cargado localmente" hidden></video><p id="stimulusLabel"></p><p id="stimulusSource" class="source"></p></aside></div>
+<div class="graph-legend" id="edgeLegend"><span><i class="swatch positive"></i>Peso positivo</span><span><i class="swatch negative"></i>Peso negativo</span><span>Flecha: fuente → destino temporal</span></div><div class="node-legend" id="nodeLegend" aria-label="Escala del tamaño de los nodos"></div><p class="hint" id="hoverInfo">Selecciona una célula o acerca el cursor a un electrodo.</p>
+<div class="timeline" id="timeline" hidden><div class="playrow"><button class="primary" id="play" type="button">Reproducir</button><button id="reset" type="button">Inicio</button><label class="clock-speed">Velocidad del reloj<select id="speed" aria-describedby="speedNote"><option value="1" selected>Tiempo real del estímulo (1×)</option><optgroup label="Cámara lenta"><option value="0.25">0,25×</option><option value="0.5">0,5×</option></optgroup><optgroup label="Multiplicadores"><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></optgroup><optgroup label="Ventanas por segundo"><option value="blocks:1">1 bloque temporal/s</option><option value="blocks:2">2 bloques temporales/s</option><option value="blocks:5">5 bloques temporales/s</option></optgroup></select></label><label><input type="checkbox" id="loop"> Repetir</label><label><input type="checkbox" id="showStimulus" checked> Ver estímulo</label><output id="frameLabel" aria-live="off"></output></div><label class="sr" for="frame">Fase anotada del estímulo</label><input id="frame" type="range" min="0" max="0" value="0" step="1"><p class="muted" id="frameNote"></p><p class="muted" id="speedNote" role="status" aria-live="polite"></p><p class="muted">El reloj sigue el registro. Los cortes coinciden con las fases anotadas: una barra, una fase del chirp o una presentación de imágenes. «Temporal acumulado» incorpora los eventos completados; «Temporal por fase» calcula una red local para cada aparición. La media residual usa repeticiones vecinas del mismo tipo, excluyendo los datos analizados. Para fases de menos de 6 s se añaden fases vecinas completas a la ventana local. No se crean subdivisiones dentro de una fase. Cada vista tiene un único método, con BY en el acumulado y BH en el local, a q ≤ 0,05; puede haber fases sin aristas significativas.</p><details><summary>Usar el vídeo original del estímulo</summary><p class="muted">Los datos incluyen los tiempos y las fases, pero no los fotogramas originales. Por defecto se muestra un esquema. Puedes abrir un vídeo local y ajustar su inicio para sincronizarlo con el registro.</p><div class="stimulus-controls"><label>Vídeo del experimento<input id="stimulusFile" type="file" accept="video/*"></label><label>Inicio del vídeo en el registro (s)<input id="stimulusOffset" type="number" step="0.01" value="0"></label><button id="clearStimulusVideo" type="button">Volver al esquema</button></div><p id="stimulusFileStatus" class="muted" role="status"></p></details></div></section>
+<aside class="card side"><h2>Respuesta y color</h2><p class="muted" id="nodeColorNote"></p><label>Índice celular<select id="colorIndex"><option value="PI">Polaridad · PI</option><option value="TI_ON">Transiencia · ON</option><option value="TI_OFF">Transiencia · OFF</option></select></label><label>Representación<select id="colorMode"><option value="continuous">Espectro continuo</option><option value="categories" selected>Tres categorías</option></select></label><div class="spectrum"></div><div class="legendlabels"><span id="legendLeft">OFF · −1</span><span id="legendRight">ON · +1</span></div>
+<div class="cutoffs"><label>Corte inferior<input id="low" type="number" value="-0.33" min="-1" max="1" step="0.01"></label><label>Corte superior<input id="high" type="number" value="0.33" min="-1" max="1" step="0.01"></label></div><p class="muted">Cortes exploratorios ajustables por índice. Los valores entre ambos cortes forman la categoría intermedia.</p><p id="categorySummary" class="muted"></p><p class="error" id="cutError" role="status"></p>
+<label>Buscar unidad<input id="unit" type="text" list="unitList" placeholder="Ej.: temp_0" autocomplete="off"></label><datalist id="unitList"></datalist><button id="clearUnit" type="button">Quitar selección</button>
+<label>Ubicación<select id="layout" aria-describedby="layoutNote"><option value="orbital" selected>Neuronas alrededor de electrodos</option><option value="spatial">Coordenadas de electrodos</option><option value="circular">Círculo esquemático por célula</option><option value="matrix" disabled>Matriz de correlaciones · descriptiva</option></select></label><p class="muted" id="layoutNote"></p><label class="checkline"><input id="markInternal" type="checkbox">Marcar conexiones internas en verde</label><p class="muted" id="internalNote"></p><button class="full" id="exportEdges" type="button">Exportar aristas</button><button class="full" id="exportSession" type="button" style="margin-top:.5rem">Guardar configuración</button><p id="exportError" class="error" role="status"></p></aside></div>
+<section class="card" id="analisis" aria-labelledby="analysisTitle">
+<div class="sectiontitle"><h2 id="analysisTitle">Resultados por sexo y genotipo</h2></div>
+<p>Informe automático de topología y mezcla celular sobre la base procesada. Las tablas muestran exclusivamente los contrastes con <strong>p nominal menor que el umbral elegido</strong>.</p>
+<p id="analysisStatus" class="notice info" role="status" aria-live="polite" hidden></p>
+<div class="analysis-actions no-print"><button id="analysisRun" type="button" class="primary" disabled>Recalcular análisis</button><button id="analysisCsv" type="button" disabled>Descargar resultados relevantes · CSV</button><button id="analysisPrint" type="button" disabled>Informe / guardar PDF</button></div>
+<pre id="analysisLog" class="muted no-print" hidden></pre>
+<div id="analysisSummary" class="analysis-summary"></div>
+<div id="analysisFilters" class="controls no-print">
+<label>Filtro p nominal<select id="analysisAlpha"><option value="0.01">p &lt; 0,01</option><option value="0.05" selected>p &lt; 0,05</option><option value="0.1">p &lt; 0,10</option></select></label>
+<label>Tipo de comparación<select id="analysisComparison"><option value="">Todas las comparaciones</option><option value="sexo_genotipo">S · Entre sexos dentro de cada genotipo</option><option value="sexo">S-G · Entre sexos (global)</option><option value="genotipo">Genotipo · G</option><option value="hembras">Genotipos en hembras · G-H</option><option value="machos">Genotipos en machos · G-M</option><option value="interaccion">Interacción sexo × genotipo · I</option><option value="omnibus">Diferencias entre grupos · O</option></select></label>
+<label>Índice / red<select id="analysisIndex"><option value="">Red global y todos los índices</option><option value="global">Sólo red global</option><option value="PI">Subredes PI</option><option value="TI_ON">Subredes TI_ON</option><option value="TI_OFF">Subredes TI_OFF</option></select></label>
+<label>Categoría<select id="analysisPopulation"><option value="">Todas las categorías</option></select></label>
+<label>Estímulo<select id="analysisStimulus"><option value="">Individuales y promedio global</option><option value="promedio">Promedio global de estímulos</option><option value="chirp">Chirp completo y fases</option><option value="barras">Barras · direcciones y media</option><option value="imagenes">Imágenes naturales</option><option value="tablero">Tablero</option></select></label>
+<label>Método<select id="analysisMethod"><option value="principal">Métodos principales · BY y cruzada</option><option value="residual_BY">Pearson residual · BY</option><option value="correlacion_cruzada">Correlación cruzada</option><option value="residual_BH">Chirp · BH, sensibilidad</option><option value="">Todos, incluida sensibilidad BH</option></select></label>
+<label>Métrica<select id="analysisMetric"><option value="">Todas las métricas</option></select></label>
+<label>Orden por p nominal<select id="analysisOrder"><option value="desc">Descendente</option><option value="asc">Ascendente</option></select></label>
+</div>
+<p id="analysisSelection" class="muted"></p><p id="analysisPrintNote">Informe exploratorio con todos los resultados nominales de la selección indicada. n = individuos biológicos; mínimo dos por celda, sin garantía de potencia. S/G: permutación bilateral estratificada; I: Welch–Satterthwaite; O: ANOVA por permutación. IC95: percentiles de 10.000 remuestreos por celda. Efecto: diferencia de medias (I: diferencia de diferencias; O: η², sin dirección). El filtro p nominal no corrige comparaciones múltiples; el total con q BH &lt; 0,05 se indica arriba.</p>
+<div id="analysisResults"></div>
+<details><summary>Qué se compara y cómo interpretar el informe</summary>
+<p><strong>Recalcular análisis</strong> ejecuta Python desde esta página. Si el laboratorio local está conectado, guarda el informe en la carpeta del proyecto. Al abrir el HTML directamente, carga el motor de Python por Internet y calcula en el navegador; los datos permanecen en el equipo y los resultados se recuerdan en ese navegador si permite almacenamiento local.</p>
+<p><strong>S · Entre sexos dentro de cada genotipo:</strong> macho − hembra por separado para cada genotipo. <strong>S-G · Entre sexos (global):</strong> macho − hembra, con igual peso por genotipo. <strong>G:</strong> cada par de genotipos, con igual peso por sexo. <strong>G-H / G-M:</strong> genotipos dentro de hembras / machos. <strong>I:</strong> diferencia de las diferencias macho − hembra entre dos genotipos. <strong>O:</strong> prueba ómnibus de los grupos genotipo × sexo; con más de dos genotipos también incluye cada par factorial.</p>
+<p><strong>Red global</strong> significa todas las células de la red de cada individuo. Las nueve subredes son las categorías de PI (OFF, ON–OFF, ON), TI_ON y TI_OFF (sostenida, intermedia, transiente), con cortes fijos −0,33 y +0,33. Conservan sólo las aristas entre las células de esa categoría, incluidas sus células aisladas. Estos cortes son independientes de los controles descriptivos del gráfico. Las métricas de mezcla se calculan para los tres índices; una asortatividad sin dos clases conectadas queda no estimable.</p>
+<p>Se cruzan todas las métricas disponibles con estas poblaciones, ambos métodos principales, cada estímulo y las ocho direcciones de barras; el chirp añade ON, OFF, FREQ y AMP, con BY y BH de sensibilidad separados. La red completa de un estímulo se distingue del <strong>promedio global de estímulos</strong>. Primero se promedian las ocho direcciones por individuo; después los protocolos reciben igual peso (chirp, barras e imágenes para residual; también tablero para cruzada). Un promedio exige todas sus condiciones estimables. No se repite el último corte acumulado porque coincide con la red global.</p>
+<p><strong>n</strong> cuenta individuos biológicos con valor estimable y se desglosa por grupo. Se requieren al menos dos individuos por celda; eso permite estimar el contraste, pero no garantiza potencia suficiente. No se imputan datos faltantes. S y G usan permutación bilateral dentro de los estratos (exacta hasta 20.000 combinaciones; después 9.999 permutaciones). I usa Welch–Satterthwaite, que permite varianzas distintas. O usa ANOVA con 9.999 permutaciones. Las permutaciones suponen intercambiabilidad dentro del estrato.</p>
+<p><strong>Efecto:</strong> diferencia de medias en las unidades de la métrica, con signo según el contraste; en I, diferencia de diferencias; en O, η² (fracción de variación entre grupos, sin dirección). <strong>IC95:</strong> percentiles de 10.000 remuestreos de individuos dentro de cada celda; puede ser inestable con n pequeño y no es la inversión de la prueba de permutación. Un IC que incluya cero puede coexistir con p nominal &lt; 0,05.</p>
+<p>El filtro nominal es exploratorio y no corrige la búsqueda de muchas combinaciones. El CSV añade q de Benjamini–Hochberg sobre toda la familia planificada, incluidos los contrastes no estimables como p = 1. Las tablas no representan resultados confirmatorios. El número de resultados con q &lt; 0,05 se informa por separado.</p>
+<p>Se calculan eficiencia global, clustering medio, transitividad, fracción del componente mayor, CV del grado, asortatividad y participación para PI/TI_ON/TI_OFF, además de número de neuronas, número de aristas, grado medio, densidad y fracción de aisladas. Los pares son únicos, binarios y sin dirección. Fano y CV2 requieren spikes originales y no forman parte de esta base de redes procesadas.</p>
+<p>Referencia de las pruebas: <a href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.stats.permutation_test.html" target="_blank" rel="noopener">SciPy · pruebas de permutación</a>. Las definiciones de topología y mezcla están disponibles junto al gráfico de red.</p>
+</details>
+<p id="analysisSource" class="analysis-source muted"></p>
+</section>
+<section class="card" id="databaseSummary"><h2>Resumen de la base de datos</h2><p><strong>0 individuos.</strong> Base lista para importar preparaciones desde el laboratorio local.</p></section>
+<footer>Proyecto HTML autónomo · 0 individuos · 0 condiciones base.</footer>
+</main>
+<script id="neuro-data" type="application/json">{"version":1,"config":{},"samples":{},"nodes":{},"graphs":[]}</script>
+<script>'use strict';
+const DATA=JSON.parse(document.getElementById('neuro-data').textContent);
+const $=id=>document.getElementById(id);
+const METHOD_NAMES={residual_BH:'Pearson residual · BH',residual_BY:'Pearson residual · BY',correlacion_cruzada:'Correlación cruzada · BY',residual_local_BH:'Pearson residual local · BH',residual_acumulado_BY:'Pearson residual acumulado · BY'};
+const PROTOCOL_NAMES={chirp:'Chirp',tablero:'Tablero',barras:'Barras',imagenes:'Imágenes'};
+const cuts={PI:[-.33,.33],TI_ON:[-.33,.33],TI_OFF:[-.33,.33]};
+const CELL_TYPES={PI:['OFF','ON–OFF','ON'],TI_ON:['Sostenida','Intermedia','Transiente'],TI_OFF:['Sostenida','Intermedia','Transiente']};
+const INDEX_NAMES={PI:'Polaridad · PI',TI_ON:'Transiencia · ON',TI_OFF:'Transiencia · OFF'};
+const GRAPH_STYLE={outline:'#000000',outlineWidth:2,internal:'#16803c',positive:'#3977a5',negative:'#bb5a49'};
+const ORBIT_STYLE={electrodeRadius:1.7,neuronRadius:3,radius:12,spacingScale:1.08};
+const MATRIX_STYLE={left:90,top:50,size:500,missing:'#b9c2c9'};
+const matrixRasters=new WeakMap();
+const topologyCache=new WeakMap();
+let graph=null, timer=null, hover=[];
+let globalMethod='residual_BY',chirpGlobalMethod=DATA.config.chirp_condition_default_method??'residual_BH',previousView='static';
+let matrixHover=null;
+let playbackTime=null,playbackAnchor=null,stimulusVideoUrl=null,stimulusVideoKey=null;
+const canvas=$('network'),ctx=canvas.getContext('2d');
+const fmt=(v,n=3)=>v===null||v===undefined?'Sin respuesta':Number(v).toFixed(n);
+const text=(tag,value,className)=>{const e=document.createElement(tag);e.textContent=value;if(className)e.className=className;return e;};
+function options(select,entries,preferred){select.replaceChildren();for(const [value,label] of entries)select.add(new Option(label,value));if(entries.some(e=>e[0]===preferred))select.value=preferred;}
+function conditionName(c){return DATA.config.chirp_condition_labels?.[c]??(c==='completo'?'Completo':/^.*_\d+$/.test(c)?`${Number(c.split('_').at(-1))}°`:c);}
+function nodes(){return DATA.nodes[$('reg').value]?.[$('protocol').value] ?? [];}
+function isChirpCondition(){return $('protocol').value==='chirp'&&$('condition').value!=='completo';}
+function selectedGraph(){const base=DATA.graphs.find(g=>g.reg===$('reg').value&&g.protocol===$('protocol').value&&(g.condition===$('condition').value||isChirpCondition()&&g.condition==='completo'));return isChirpCondition()?base?.chirp_conditions?.[$('condition').value]:base;}
+function methodPending(source){return !!source?.pending_methods?.includes($('method').value);}
+function calculationPending(){return isMatrix()?false:isTemporal()?temporalPending():!!graph?.static_pending||methodPending(graph);}
+function isTemporal(){return $('view').value!=='static';}
+function matrixAvailable(){const matrix=graph?.residual_matrix,n=nodes().length;return !isTemporal()&&isChirpCondition()&&matrix?.values?.length===n&&matrix.values.every(row=>Array.isArray(row)&&row.length===n)&&matrix.estimable?.length===n;}
+function isMatrix(){return $('layout').value==='matrix'&&matrixAvailable();}
+function matrixPairEstimable(i,j){const matrix=graph?.residual_matrix;return matrix?.estimable?.[i]===true&&matrix.estimable[j]===true&&Number.isFinite(matrix.values[i][j]);}
+function configureLayout(){
+  const available=matrixAvailable(),option=[...$('layout').options].find(o=>o.value==='matrix');if(option)option.disabled=!available;
+  if($('layout').value==='matrix'&&!available)$('layout').value='orbital';
+  const matrix=isMatrix();$('method').disabled=matrix||isTemporal();$('edgeLegend').hidden=matrix;
+  for(const id of ['colorIndex','colorMode','low','high','markInternal'])$(id).disabled=matrix;
+  $('exportEdges').textContent=matrix?'Exportar correlaciones':'Exportar aristas';
+}
+function isPhaseView(){return $('view').value==='phase';}
+function currentSelection(){const source=isTemporal()?currentFrame():graph;return source?.selections?.[$('method').value]??source?.selection??null;}
+function currentDiagnostics(){const source=currentFrame()??graph;return source?.diagnostics_by_method?.[$('method').value]??source?.diagnostics??null;}
+function correctionName(){return currentSelection()?.correction??($('method').value.endsWith('_BH')?'BH':'BY');}
+function repetitionQ(){return currentSelection()?.alpha??DATA.config.residual_repetition_q??.05;}
+function methodName(){return METHOD_NAMES[$('method').value];}
+function isSegment(){return isPhaseView();}
+function temporalFrames(){return DATA.config.temporal_contract==='local_residual_BH_and_prefix_residual_BY_v3'?(isPhaseView()?graph?.temporal_phase_frames:graph?.temporal_cumulative_frames)||[]:[];}
+function currentFrame(){return isTemporal()?temporalFrames()[+$('frame').value]??null:null;}
+function temporalPending(){return isTemporal()&&(!temporalFrames().length||methodPending(currentFrame()));}
+function residualWindowDiagnostic(){
+  if(DATA.config.static_test==='conditional_prefix_residual_covariance')return null;
+  const reference=!isTemporal()&&isChirpCondition()?graph?.reference:null;if(!reference)return null;
+  const counts=new Map(),bin=DATA.config.bin_s||.02;
+  for(const [start,end] of reference.analysis_intervals){const length=Math.round((end-start)/bin);counts.set(length,(counts.get(length)||0)+1);}
+  const full=currentSelection()?.test==='exact_full_trial_shuffle',blockSize=full?(reference.observed_trials??reference.trials):5;
+  let combinations=1;
+  for(const count of counts.values())for(let remaining=count;remaining>0;remaining-=blockSize){let permutations=1;for(let k=2;k<=Math.min(blockSize,remaining);k++)permutations*=k;combinations*=permutations;}
+  const familyTests=isChirpCondition()?currentSelection().family_size:DATA.graphs.reduce((total,g)=>{const n=DATA.nodes[g.reg][g.protocol].length;return total+n*(n-1)/2;},0);
+  return {combinations,minimumP:Math.min(1,2/combinations),familyTests,full};
+}
+function timelinePoints(){const frames=temporalFrames();return isSegment()&&frames.length?[...frames.map(f=>f.start),frames.at(-1).end]:frames.map(f=>f.end);}
+function evaluatedCount(){return nodes().length;}
+function edges(){if(!graph||calculationPending())return null;return isTemporal()?currentFrame()?.edges[$('method').value]??null:graph.static[$('method').value]??null;}
+function playbackSettings(){const value=$('speed').value;return value.startsWith('blocks:')?{mode:'blocks',rate:Number(value.split(':')[1])}:{mode:'time',rate:Number(value)};}
+function blockPosition(time){
+  const points=timelinePoints();let index=0;
+  while(index+1<points.length&&points[index+1]<=time)index++;
+  const next=points[index+1];
+  return index+(next!==undefined?Math.max(0,Math.min(1,(time-points[index])/(next-points[index]))):0);
+}
+function stimulusPlaybackRate(){
+  const settings=playbackSettings();if(settings.mode==='time')return settings.rate;
+  const points=timelinePoints(),index=Math.floor(blockPosition(playbackTime)),next=points[index+1];
+  return next!==undefined?(next-points[index])*settings.rate:0;
+}
+function stop(){if(timer!==null)cancelAnimationFrame(timer);timer=null;playbackAnchor=null;$('stimulusVideo').pause();$('play').textContent='Reproducir';$('play').setAttribute('aria-pressed','false');}
+function play(){
+  if(timer!==null){stop();renderPlaybackClock();return;}
+  const points=timelinePoints();if(points.length<2||temporalPending())return;
+  if(playbackTime===null||playbackTime>=points.at(-1)){$('frame').value=0;renderFrame();}
+  playbackAnchor={time:playbackTime,position:blockPosition(playbackTime),wall:performance.now(),...playbackSettings()};
+  $('play').textContent='Pausar';$('play').setAttribute('aria-pressed','true');
+  function tick(now){if(timer===null)return;if(updatePlayback(now)){stop();renderPlaybackClock();return;}timer=requestAnimationFrame(tick);}
+  timer=requestAnimationFrame(tick);
+}
+function updatePlayback(now){
+  const points=timelinePoints(),frames=temporalFrames(),first=points[0],last=points.at(-1);
+  const elapsed=Math.max(0,now-playbackAnchor.wall)/1000;
+  let ended;
+  if(playbackAnchor.mode==='blocks'){
+    const lastPosition=points.length-1,position=playbackAnchor.position+elapsed*playbackAnchor.rate;
+    ended=position>=lastPosition&&!$('loop').checked;
+    const current=position>=lastPosition?($('loop').checked?position%lastPosition:lastPosition):position;
+    const index=Math.floor(current),next=points[index+1];
+    playbackTime=points[index]+(next!==undefined?(current-index)*(next-points[index]):0);
+  }else{
+    const time=playbackAnchor.time+elapsed*playbackAnchor.rate;
+    ended=time>=last&&!$('loop').checked;
+    playbackTime=time>=last?($('loop').checked?first+(time-first)%(last-first):last):time;
+  }
+  // Acumulativa: último cálculo completado. Por corte: evento precalculado
+  // que empieza en este instante, con todos sus datos y sin eventos anteriores.
+  let index=0;while(index+1<frames.length&&points[index+1]<=playbackTime+1e-9)index++;
+  if(index!==+$('frame').value){$('frame').value=index;renderFrame(true);}else renderPlaybackClock();
+  return ended;
+}
+function renderPlaybackClock(){
+  const {mode,rate}=playbackSettings(),label=rate.toLocaleString('es-CL');
+  const speedNote=mode==='blocks'?`${label} ${rate===1?'bloque temporal':'bloques temporales'} por segundo real. Cada bloque termina en una frontera de fase anotada. El estímulo sigue el tiempo del registro.`:rate===1?'Tiempo real del estímulo: 1 segundo real = 1 segundo del registro.':`Velocidad ${label}×: 1 segundo real = ${label} segundos del registro. Estímulo y reloj avanzan juntos.`;
+  if($('speedNote').textContent!==speedNote)$('speedNote').textContent=speedNote;
+  if(isTemporal())$('frameLabel').textContent=Number.isFinite(playbackTime)?`Registro ${playbackTime.toFixed(2)} s · fase ${+$('frame').value+1}/${temporalFrames().length}`:'Cálculos por eventos pendientes';
+  renderStimulus();
+}
+function stimulusKey(){return `${graph.reg}/${graph.protocol}/${graph.condition}`;}
+function clearStimulusVideo(resetFile=true){
+  const video=$('stimulusVideo');video.pause();video.removeAttribute('src');video.load();
+  if(stimulusVideoUrl)URL.revokeObjectURL(stimulusVideoUrl);
+  stimulusVideoUrl=null;stimulusVideoKey=null;if(resetFile)$('stimulusFile').value='';$('stimulusFileStatus').textContent='';
+}
+function renderStimulus(time=playbackTime){
+  const visible=isTemporal()&&!temporalPending()&&$('showStimulus').checked;
+  $('stimulusPreview').hidden=!visible;if(!visible||!Number.isFinite(time)){$('stimulusVideo').pause();return;}
+  const stimulus=DATA.stimuli[graph.reg][graph.protocol],event=stimulus.events.find(e=>e.start<=time&&time<e.end);
+  $('stimulusClock').textContent=`${time.toFixed(2)} s`;
+  const video=$('stimulusVideo'),local=stimulusVideoUrl&&stimulusVideoKey===stimulusKey(),cv=$('stimulusCanvas');
+  video.hidden=!local;cv.hidden=!!local;
+  if(local){
+    const seconds=time-Number($('stimulusOffset').value),valid=seconds>=0&&Number.isFinite(video.duration)&&seconds<=video.duration;
+    if(!valid)video.pause();
+    else{
+      const rate=stimulusPlaybackRate(),playing=timer!==null&&rate>=.25&&rate<=16;
+      if(!playing)video.pause();
+      video.playbackRate=playing?rate:1;
+      if(!video.seeking&&Math.abs(video.currentTime-seconds)>(playing ? .15 : .02))video.currentTime=seconds;
+      if(playing&&video.paused&&!video.seeking)video.play().catch(()=>{});
+    }
+    video.style.visibility=valid?'visible':'hidden';
+    $('stimulusLabel').textContent=valid?(event?`${event.phase} · ${event.description||graph.protocol}`:'Sin evento anotado'):'Tiempo fuera del vídeo cargado';
+    $('stimulusSource').textContent='Vídeo local · sincronizado con el reloj del registro';return;
+  }
+  const c=cv.getContext('2d'),w=cv.width,h=cv.height,phase=event?.phase,progress=event?Math.max(0,Math.min(1,(time-event.start)/(event.end-event.start))):0;
+  c.clearRect(0,0,w,h);c.fillStyle=phase==='ON'&&graph.protocol==='chirp'?'#ffffff':phase==='OFF'?'#000000':'#444b53';c.fillRect(0,0,w,h);
+  let label='Sin evento anotado';
+  if(event){
+    label=`${phase} · ${event.repetition||event.description||PROTOCOL_NAMES[graph.protocol]}`;
+    if(graph.protocol==='barras'&&phase==='ON'){
+      const angle=Number(event.description.split('_').at(-1));c.save();c.translate(w/2,h/2);c.rotate(-angle*Math.PI/180);c.fillStyle='white';c.fillRect(-w/2+progress*w,-h,w*.13,h*2);c.restore();label=`Barra ${angle}° · ${phase}`;
+    }else if(graph.protocol==='tablero'&&phase==='ON'){
+      const frequency=event.description.match(/(\d+(?:[.,]\d+)?)\s*Hz/i),hz=frequency?Number(frequency[1].replace(',','.')):30;
+      const frame=Math.floor((time-event.start)*hz+1e-8),size=8;
+      for(let y=0;y<h;y+=size)for(let x=0;x<w;x+=size){
+        let noise=Math.imul(frame+1,0x9e3779b1)^Math.imul(1+x/size+(y/size)*Math.ceil(w/size),0x85ebca6b);
+        noise=Math.imul(noise^(noise>>>16),0x7feb352d);noise^=noise>>>15;
+        c.fillStyle=noise&1?'#ffffff':'#000000';c.fillRect(x,y,size,size);
+      }
+      label=`Ruido blanco${frequency?` · ${hz} Hz`:''} · esquema ilustrativo`;
+    }else if(graph.protocol==='imagenes'&&phase==='ON'){
+      c.strokeStyle='#d5dce3';c.lineWidth=2;c.strokeRect(55,22,w-110,h-44);c.fillStyle='#ffffff';c.font='13px system-ui';c.textAlign='center';c.fillText('Imagen no disponible',w/2,h/2+4);
+    }else if(graph.protocol==='chirp'&&!['ON','OFF'].includes(phase)){
+      c.fillStyle='#ffffff';c.font='22px system-ui';c.textAlign='center';c.fillText(phase,w/2,h/2);label=`Chirp · ${phase}`;
+    }
+    c.fillStyle='#72cfce';c.fillRect(0,h-5,w*progress,5);
+  }
+  $('stimulusLabel').textContent=label;$('stimulusSource').textContent='Esquema por eventos · fotogramas originales no disponibles';
+}
+function rebuildConditions(){stop();const preferred=$('condition').value;
+  const baseGraphs=DATA.graphs.filter(g=>g.reg===$('reg').value&&g.protocol===$('protocol').value);
+  const conditions=baseGraphs.flatMap(g=>[g.condition,...Object.keys(g.chirp_conditions||{})]);
+  options($('condition'),conditions.map(c=>[c,conditionName(c)]),preferred);
+  $('condition').disabled=conditions.length===1;
+  $('unitList').replaceChildren(...nodes().map(n=>{const o=document.createElement('option');o.value=n.id;return o;}));
+  if(!nodes().some(n=>n.id===$('unit').value))$('unit').value='';
+  setMethods();
+}
+function setMethods(){stop();
+  const phase=isChirpCondition();
+  if(DATA.config.temporal_final_matches_global&&$('view').value==='static'&&previousView!=='static'){
+    if(phase)chirpGlobalMethod='residual_BY';else globalMethod='residual_BY';
+  }
+  previousView=$('view').value;
+  const phaseMethods=DATA.config.chirp_condition_methods??['residual_BH','residual_BY'];
+  const preferred=isTemporal()?(isPhaseView()?'residual_local_BH':'residual_acumulado_BY'):phase?chirpGlobalMethod:globalMethod;
+  const available=isTemporal()?[[preferred,METHOD_NAMES[preferred]]]:phase?phaseMethods.map(key=>[key,METHOD_NAMES[key]]):['residual_BY','correlacion_cruzada'].map(key=>[key,METHOD_NAMES[key]]);
+  options($('method'),available,preferred);renderGraph();
+}
+function renderGraph(){stop();hover=[];matrixHover=null;graph=selectedGraph();configureLayout();
+  if(stimulusVideoUrl&&stimulusVideoKey!==stimulusKey())clearStimulusVideo();
+  if(!stimulusVideoUrl)$('stimulusOffset').value=(temporalFrames()[0]?.start??graph.analysis_intervals[0][0]).toFixed(5);
+  const sample=DATA.samples[$('reg').value];$('sampleBadge').textContent=`${sample.sexo} · ${sample.genotipo} · ${sample.edad_meses===null||sample.edad_meses===undefined?'Edad sin dato':sample.edad_meses+' meses'} · ${nodes().length} unidades`;
+  const temporal=isTemporal(),m=$('method').value,frames=temporalFrames(),correction=correctionName();
+  $('timeline').hidden=!temporal;$('frame').max=Math.max(0,frames.length-1);$('frame').value=0;
+  $('play').disabled=timelinePoints().length<2;$('frame').disabled=!frames.length;$('reset').disabled=!frames.length;
+  $('graphTitle').textContent=`${PROTOCOL_NAMES[$('protocol').value]} · ${conditionName(graph.condition)}`;
+  $('graphMode').textContent=temporal?`${isSegment()?'Por evento':'Acumulativo'} · ${correction}`:`${correction} · población completa`;
+  $('scopeNote').textContent=`Población completa: ${nodes().length} células, con los mismos IDs, orden y coordenadas de Python. ${isChirpCondition()?'Sólo se incluyen las repeticiones de '+conditionName(graph.condition)+'. ':''}${temporal?(isPhaseView()?'Cada red se calcula para esta aparición de fase. Si dura menos de 6 s, incorpora fases cronológicamente vecinas completas. La media residual usa hasta dos repeticiones anteriores y dos posteriores del mismo tipo, excluyendo todos los eventos analizados; puede consultar datos posteriores.':'Pearson residual de las fases completadas hasta el corte: la media por fase y bin se recalcula con las repeticiones de ese prefijo. El ajuste BY considera todos los cortes del registro.'):''}`;
+  $('methodNote').textContent=temporal?
+    (isPhaseView()?'Pearson residual local a retardo cero: resta la media de repeticiones vecinas de la misma fase, calculada fuera de la ventana analizada. BH a q ≤ 0,05 se aplica como análisis de sensibilidad entre todos los pares y apariciones. BH supone independencia o dependencia positiva adecuada, no verificadas en estos datos.':'Pearson residual acumulado a retardo cero: resta la media por fase y bin entre las repeticiones incorporadas. BY a q ≤ 0,05 ajusta todos los pares y prefijos.')+' El efecto mostrado es r; el p contrasta la covarianza residual mediante intercambios condicionados en ventanas de 40 ms, con cotas conservadoras válidas. Bins de 20 ms. El nulo supone intercambios independientes y equiprobables, dados los conteos de cada ventana y la otra neurona. Es un análisis retrospectivo; las aristas indican asociación, sin demostrar causalidad.':
+    isChirpCondition()?`Pearson residual de ${conditionName(graph.condition)}: retira la media por neurona y tiempo relativo de esta fase y reúne sus ${graph.reference.trials} repeticiones, con ${graph.exposure.toFixed(2)} s de exposición. El promedio usa únicamente las ventanas de este tipo. El shuffle exacto y ${correction} se calculan entre sus ${currentSelection().family_size.toLocaleString('es-CL')} parejas, sin p de otros tipos o protocolos.`:m==='residual_BY'?'Pearson residual: asociación simétrica. El color representa su signo; las aristas no llevan flecha.':
+    'Aristas BY originales. El color muestra r en el retardo elegido por la prueba original; la flecha sigue el signo del retardo. En 0 ms no hay flecha.';
+  if(!temporal&&isChirpCondition()&&correction==='BH')$('methodNote').textContent+=' BH se ofrece como análisis de sensibilidad; su control de FDR supone independencia o dependencia positiva adecuada. BY queda disponible para comparar.';
+  if(!temporal&&DATA.config.static_test==='conditional_prefix_residual_covariance'){
+    $('methodNote').textContent=m==='correlacion_cruzada'?'Correlación cruzada entre ±100 ms: contraste binomial condicional exacto en ventanas de 40 ms; Bonferroni para 11 retardos y BY entre los pares de esta preparación y condición. La dirección del retardo no demuestra causalidad.':`Pearson residual a retardo cero: media por fase y bin relativo entre las repeticiones de esta condición. El p contrasta la covarianza residual con una cota conservadora de Hoeffding bajo intercambios independientes y equiprobables en ventanas de 40 ms. ${correction} ajusta todos los pares de esta preparación y condición a q ≤ 0,05. Bins de 20 ms. Sin repeticiones, el residual no es estimable.`;
+    if(correction==='BH')$('methodNote').textContent+=' BH es un análisis de sensibilidad bajo independencia o dependencia positiva adecuada, no verificadas.';
+    if(m==='residual_BY'&&DATA.config.temporal_final_matches_global)$('methodNote').textContent='Resultado global de Pearson residual: es exactamente el último corte de Temporal acumulado, con las mismas aristas, r, p y q. Ambos usan la misma actividad y media por fase/bin y el mismo contraste condicional conservador. BY a q ≤ 0,05 ajusta conjuntamente todos los pares y prefijos de esta preparación y condición. Los cortes anteriores usan menos datos y pueden diferir.';
+  }
+  if(isMatrix()){
+    $('graphTitle').textContent=`Matriz residual · ${PROTOCOL_NAMES[$('protocol').value]} · ${conditionName(graph.condition)}`;
+    $('scopeNote').textContent=`${nodes().length} neuronas en el orden original de los datos. Cada fila y columna representa una neurona; consulta sus IDs con el cursor. Se utilizan sólo las ${graph.reference.trials} repeticiones de ${conditionName(graph.condition)}.`;
+    $('methodNote').textContent='Matriz descriptiva de Pearson residual: muestra todas las correlaciones estimables tras restar la respuesta media de este tipo de estímulo, sin filtrar por BH o BY. El color usa la misma escala fija de −1 a +1 en todas las preparaciones. Esta vista no prueba significancia ni convierte cada celda en una conexión confirmada.';
+  }
+  renderFrame();renderCategories();
+}
+function renderFrame(preserveClock=false){
+  if(isMatrix()){renderEdgeTypeMetrics();renderLiteratureMetrics();renderMatrixMetrics();draw();renderPlaybackClock();return;}
+  const f=currentFrame(),frames=temporalFrames(),correction=correctionName(),selection=currentSelection(),diagnostics=currentDiagnostics();
+  if(!preserveClock)playbackTime=f?(isSegment()?f.start:f.end):null;
+  const current=edges(),temporal=isTemporal(),nn=nodes(),located=nn.filter(n=>n.x!==null).length;
+  $('play').disabled=timelinePoints().length<2||temporalPending();
+  const count=current?.length??null,evaluated=evaluatedCount(),possible=evaluated*(evaluated-1)/2;
+  const local=current?.filter(e=>nn[e[0]].x!==null&&nn[e[1]].x!==null).length;
+  $('graphMetrics').replaceChildren();
+  const values=[['Aristas',count===null?(calculationPending()?'Pendiente':'No estimable'):count],['Densidad',count===null?'—':`${(count/possible*100).toFixed(4)}%`],['Coordenadas',`${located}/${nn.length}`],['Aristas localizables',count===null?'—':`${local}/${count}`]];
+  for(const [label,value] of values){const div=text('div','','metric');div.append(text('strong',value),text('span',label));$('graphMetrics').append(div);}
+  $('graphStatus').hidden=!calculationPending()&&count!==0&&current!==null;
+  $('graphStatus').textContent=calculationPending()?(isChirpCondition()?`El análisis ${isTemporal()?'temporal ':''}de ${conditionName(graph.condition)} está pendiente de cálculo. Ejecuta el generador y vuelve a abrir este HTML.`:'Las animaciones por eventos están pendientes de cálculo. Ejecuta el generador y vuelve a abrir este HTML. Los resultados globales siguen disponibles.'):current===null?(f?.reasons?.[$('method').value]??'No estimable para esta selección.'):count===0?`Sin aristas seleccionadas con ${methodName()} para esta preparación y condición. Ningún par supera el filtro estadístico.`:'';
+  if(!temporal&&isChirpCondition())$('graphMode').textContent=calculationPending()?'Pendiente de cálculo':`Residual de la fase · ${correction}`;
+  if(count===0&&!isTemporal()&&isChirpCondition()){
+    const diagnostic=residualWindowDiagnostic();
+    if(diagnostic&&Number.isSafeInteger(diagnostic.combinations))$('graphStatus').textContent+=` El ${diagnostic.full?'shuffle de todas las repeticiones':'shuffle por bloques de cinco'} permite ${diagnostic.combinations.toLocaleString('es-CL')} combinaciones: p bilateral mínimo teórico ${diagnostic.minimumP.toExponential(3)}. ${correction} considera ${diagnostic.familyTests.toLocaleString('es-CL')} pares. La resolución de la prueba puede impedir detectar aristas; este resultado no demuestra que las correlaciones sean cero.`;
+    if(!isTemporal()&&Number.isFinite(diagnostics?.p_min))$('graphStatus').textContent+=` Menor p observado antes de ${correction}: ${diagnostics.p_min.toExponential(3)}.`;
+    if(!isTemporal()&&Number.isFinite(diagnostics?.q_min))$('graphStatus').textContent+=` Hay ${diagnostics.nominal_pairs_005.toLocaleString('es-CL')} pares con p < 0,05 antes del ajuste; el menor q ${correction} es ${diagnostics.q_min.toLocaleString('es-CL',{minimumFractionDigits:3,maximumFractionDigits:3})}, frente al umbral ${selection.alpha.toLocaleString('es-CL')}.`;
+  }
+  if(temporal){
+    const final=+$('frame').value===frames.length-1;
+    $('graphMode').textContent=temporalPending()?'Pendiente de cálculo':`${isPhaseView()?'Por fase':final?'Acumulado final':'Acumulado'} · ${correction}`;
+    $('frameNote').textContent=!f?'Se requiere generar esta vista temporal.':`Fase ${+$('frame').value+1}/${frames.length}: ${f.segment.label} · Estímulo: ${f.segment.start.toFixed(2)}–${f.segment.end.toFixed(2)} s. `+(isPhaseView()?`Red local calculada desde cero con ${f.reference.support_indices.length} ${f.reference.support_indices.length===1?'fase':'fases vecinas'}, incluyendo la actual: ${f.reference.analysis_intervals.map(([a,b])=>a.toFixed(2)+'–'+b.toFixed(2)+' s').join('; ')}. Exposición ${f.exposure.toFixed(2)} s. Las referencias para la media quedan fuera de estos intervalos; no se acumulan las redes anteriores.`:`Datos acumulados: ${f.start.toFixed(2)}–${f.end.toFixed(2)} s, con ${f.exposure.toFixed(2)} s de exposición. Se excluyen huecos y se mantienen las fronteras originales. `+(DATA.config.temporal_final_matches_global?'El último corte coincide exactamente con Resultado global → Pearson residual · BY; los cortes anteriores pueden cambiar al incorporar nuevas fases.':'El último corte usa toda la exposición; su contraste y corrección pueden diferir del global.'))+` ${correction} ajusta ${selection.family_size.toLocaleString('es-CL')} hipótesis de esta vista a q ≤ ${selection.alpha.toLocaleString('es-CL')}.`;
+    if(f&&isPhaseView())$('frameNote').textContent+=` Referencia con BY: ${f.by_reference_count??0} aristas; con BH: ${count??'no estimable'}. Los cortes pueden compartir datos y referencias.`;
+    if(count===0)$('graphStatus').textContent+=' La ausencia de aristas significativas no demuestra ausencia de asociación; no se impone un número mínimo de conexiones.';
+  }
+  renderEdgeTypeMetrics();renderLiteratureMetrics();draw();renderPlaybackClock();
+}
+function networkTopology(nn,current){
+  if(current===null)return null;
+  const cached=topologyCache.get(current);if(cached?.population===nn&&cached.adj.length===nn.length)return cached;
+  const n=nn.length,adj=Array.from({length:n},()=>new Set());
+  for(const [a,b] of current)if(a!==b){adj[a].add(b);adj[b].add(a);}
+  const degree=adj.map(a=>a.size),mean=degree.reduce((a,b)=>a+b,0)/n;
+  let inverse=0,largest=n?1:0,clustering=0,closed=0,triples=0;
+  for(let source=0;source<n;source++){
+    const neighbors=[...adj[source]],k=neighbors.length;
+    if(k){
+      const distance=new Int32Array(n).fill(-1),queue=[source];distance[source]=0;
+      for(let q=0;q<queue.length;q++)for(const next of adj[queue[q]])if(distance[next]<0){distance[next]=distance[queue[q]]+1;inverse+=1/distance[next];queue.push(next);}
+      largest=Math.max(largest,queue.length);
+    }
+    let triangles=0;
+    for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)if(adj[neighbors[a]].has(neighbors[b]))triangles++;
+    if(k>1)clustering+=2*triangles/(k*(k-1));
+    closed+=2*triangles;triples+=k*(k-1);
+  }
+  const result={adj,population:nn,efficiency:n>1?inverse/(n*(n-1)):null,clustering:n?clustering/n:null,
+    transitivity:triples?closed/triples:0,largest:n?largest/n:null,
+    degreeCV:mean?Math.sqrt(Math.max(0,degree.reduce((s,k)=>s+(k-mean)**2,0)/n))/mean:null};
+  topologyCache.set(current,result);return result;
+}
+function cellularMixing(nn,adj,index){
+  const types=CELL_TYPES[index],cc=nn.map(n=>Number.isFinite(n[index])&&n.chirp_available?types.indexOf(category(n[index],index,true)):-1);
+  const mixing=Array.from({length:3},()=>[0,0,0]);let participation=0,valid=0;
+  for(let i=0;i<nn.length;i++)if(cc[i]>=0){
+    valid++;const counts=[0,0,0];
+    for(const j of adj[i])if(cc[j]>=0){counts[cc[j]]++;mixing[cc[i]][cc[j]]++;}
+    const k=counts.reduce((a,b)=>a+b,0);if(k)participation+=1-counts.reduce((s,v)=>s+(v/k)**2,0);
+  }
+  const total=mixing.flat().reduce((a,b)=>a+b,0),marginal=mixing.map(row=>row.reduce((a,b)=>a+b,0));
+  const expected=total?marginal.reduce((s,v)=>s+(v/total)**2,0):1;
+  return {assortativity:total&&expected<1-1e-12?(mixing.reduce((s,row,k)=>s+row[k],0)/total-expected)/(1-expected):null,
+    participation:valid?participation/valid:null};
+}
+function renderLiteratureMetrics(){
+  $('literatureMetrics').hidden=isMatrix();if(isMatrix())return;
+  const topology=networkTopology(nodes(),edges()),index=$('colorIndex').value;
+  const mixing=topology?cellularMixing(nodes(),topology.adj,index):null;
+  const rows=[['Eficiencia global',topology?.efficiency],['Clustering medio',topology?.clustering],
+    ['Transitividad',topology?.transitivity],['Fracción en componente mayor',topology?.largest],
+    ['CV del grado',topology?.degreeCV],[`Asortatividad · ${index}`,mixing?.assortativity],
+    [`Participación entre tipos · ${index}`,mixing?.participation]];
+  $('literatureRows').replaceChildren(...rows.map(([label,value])=>{const row=document.createElement('tr');row.append(text('td',label),text('td',value===null||value===undefined?'—':fmt(value,6)));return row;}));
+}
+function category(value,key,available=true){if(!available)return 'Sin datos de chirp';if(value===null||value===undefined)return 'Sin respuesta';const [low,high]=cuts[key];
+  return key==='PI'?(value<low?'OFF':value>high?'ON':'ON–OFF'):(value<low?'Sostenida':value>high?'Transiente':'Intermedia');}
+function edgeTypeDensities(){
+  const index=$('colorIndex').value,types=CELL_TYPES[index],nn=nodes();
+  const classes=nn.map(n=>Number.isFinite(n[index])?types.indexOf(category(n[index],index,n.chirp_available)):-1);
+  const counts=types.map((_,k)=>classes.filter(c=>c===k).length),current=edges();
+  const rows=[],pairs=new Map();
+  for(let a=0;a<types.length;a++)for(let b=a;b<types.length;b++){
+    const row={type_i:types[a],type_j:types[b],nodes_i:counts[a],nodes_j:counts[b],
+      possible:a===b?counts[a]*(counts[a]-1)/2:counts[a]*counts[b],edges:current===null?null:0,density:null};
+    rows.push(row);pairs.set(`${a},${b}`,row);
+  }
+  let excludedEdges=current===null?null:0;const seen=new Set();
+  for(const [i,j] of current??[]){
+    if(i===j)continue;
+    const pair=i<j?`${i},${j}`:`${j},${i}`;if(seen.has(pair))continue;seen.add(pair);
+    const a=classes[i],b=classes[j];
+    if(a<0||b<0){excludedEdges++;continue;}
+    pairs.get(a<=b?`${a},${b}`:`${b},${a}`).edges++;
+  }
+  for(const row of rows)if(current!==null&&row.possible>0)row.density=row.edges/row.possible;
+  return {index,cutoffs:[...cuts[index]],status:current===null?(calculationPending()?'pending':'not_estimable'):'ready',
+    normalization:'selected_unique_neuron_pairs_over_possible_pairs_of_each_type',
+    counts:Object.fromEntries(types.map((type,k)=>[type,counts[k]])),
+    excluded_nodes:classes.filter(c=>c<0).length,excluded_edges:excludedEdges,rows};
+}
+function renderEdgeTypeMetrics(){
+  $('edgeTypeMetrics').hidden=isMatrix();if(isMatrix())return;
+  const data=edgeTypeDensities();
+  $('edgeTypeSummary').textContent=`Densidad de aristas por tipo celular · ${INDEX_NAMES[data.index]}`;
+  $('edgeTypeCounts').textContent=Object.entries(data.counts).map(([type,n])=>`${type}: ${n} células`).join(' · ');
+  $('edgeTypeRows').replaceChildren();
+  for(const row of data.rows){
+    const tr=text('tr','');
+    const density=row.density===null?'—':`${(100*row.density).toLocaleString('es-CL',{minimumFractionDigits:4,maximumFractionDigits:4})}%`;
+    for(const value of [`${row.type_i} ↔ ${row.type_j}`,row.edges??'—',row.possible,density])tr.append(text('td',value));
+    $('edgeTypeRows').append(tr);
+  }
+  const state=data.status==='pending'?'Red pendiente de cálculo. ':data.status==='not_estimable'?'Aristas no estimables para este corte. ':'';
+  $('edgeTypeNote').textContent=state+'Densidad = aristas seleccionadas / parejas posibles de ese tipo. Dentro de un tipo: n(n−1)/2; entre tipos: nᵢnⱼ. Cada pareja se cuenta una vez, aunque tenga flecha. «—» indica falta de parejas posibles o de una red estimable. '+
+    `Sin clasificación válida en este índice: ${data.excluded_nodes} células y ${data.excluded_edges??'—'} aristas excluidas de este desglose. Resumen descriptivo con los cortes celulares actuales.`;
+  $('exportEdgeTypes').disabled=data.status!=='ready';
+}
+function color(value,key=$('colorIndex').value){if(value===null||value===undefined)return '#9caab4';
+  const [lo,hi]=cuts[key],v=$('colorMode').value==='categories'?(value<lo?-1:value>hi?1:0):Math.max(-1,Math.min(1,value));
+  const end=v<0?[187,90,73]:[57,119,165],mid=[219,226,231],t=Math.abs(v);
+  return `rgb(${mid.map((v,i)=>Math.round(v*(1-t)+end[i]*t)).join(',')})`;
+}
+function electrodePositions(){const nn=nodes();
+  const {x_min:minX,x_max:maxX,y_min:minY,y_max:maxY}=DATA.config.board;
+  const scale=Math.min(760/(maxX-minX),500/(maxY-minY))*($('layout').value==='orbital'?ORBIT_STYLE.spacingScale:1),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  return nn.map(n=>n.x===null||n.y===null?null:[450+(n.x-cx)*scale,305-(n.y-cy)*scale]);
+}
+function positionGroups(points){const groups=new Map();
+  points.forEach((p,i)=>{if(p){const k=p.join(',');if(!groups.has(k))groups.set(k,{p,ids:[]});groups.get(k).ids.push(i);}});
+  return groups;
+}
+function positions(){const nn=nodes();if($('layout').value==='circular')return nn.map((n,i)=>[450+250*Math.cos(2*Math.PI*i/nn.length-Math.PI/2),310+250*Math.sin(2*Math.PI*i/nn.length-Math.PI/2)]);
+  const centers=electrodePositions();if($('layout').value!=='orbital')return centers;
+  const points=centers.map(()=>null);
+  // El centro conserva la coordenada medida. La órbita separa las unidades
+  // esquemáticamente, en el orden original de la matriz, sin mover electrodos.
+  for(const {p,ids} of positionGroups(centers).values())ids.forEach((i,k)=>{
+    const angle=2*Math.PI*k/ids.length-Math.PI/2;
+    points[i]=[p[0]+ORBIT_STYLE.radius*Math.cos(angle),p[1]+ORBIT_STYLE.radius*Math.sin(angle)];
+  });
+  return points;
+}
+// Como en Python: área proporcional a n^0,6; radio proporcional a n^0,3.
+function markerRadius(count){return 4*Math.pow(count,.3);}
+function nodesAtPointer(px,py){
+  const points=positions();let nearest=-1,distance=Infinity;
+  points.forEach((p,i)=>{if(p){const d=Math.hypot(p[0]-px,p[1]-py);if(d<distance){nearest=i;distance=d;}}});
+  if(nearest<0)return [];
+  const p=points[nearest],ids=points.flatMap((q,i)=>q&&q[0]===p[0]&&q[1]===p[1]?[i]:[]);
+  return distance<=($('layout').value==='orbital'?ORBIT_STYLE.neuronRadius:markerRadius(ids.length))+4?ids:[];
+}
+function renderHoverLabel(points,nn){
+  const label=$('nodeTooltip');label.hidden=!hover.length;
+  if(!hover.length)return;
+  label.textContent=hover.map(i=>nn[i].id).join(', ');
+  const p=points[hover[0]],x=p[0]*canvas.clientWidth/900,y=p[1]*canvas.clientHeight/640;
+  label.style.left=`${Math.max(8,Math.min(x+12,canvas.clientWidth-label.offsetWidth-8))}px`;
+  label.style.top=`${Math.max(8,Math.min(y-label.offsetHeight-12,canvas.clientHeight-label.offsetHeight-8))}px`;
+}
+function renderNodeLegend(){
+  const spatial=$('layout').value==='spatial',orbital=$('layout').value==='orbital',counts=new Map();
+  for(const n of nodes())if(n.x!==null){const k=`${n.x},${n.y}`;counts.set(k,(counts.get(k)||0)+1);}
+  const maximum=Math.max(1,...counts.values()),refs=spatial?[...new Set([1,Math.min(2,maximum),Math.min(4,maximum),maximum])].sort((a,b)=>a-b):[1];
+  $('nodeLegend').replaceChildren(text('span',spatial?'Unidades por electrodo:':'Una neurona por nodo:'));
+  if(orbital){
+    const item=text('span','','node-key'),dot=text('i','','node-dot');dot.style.background='#000';dot.style.border='0';dot.style.width=dot.style.height=`${2*ORBIT_STYLE.electrodeRadius}px`;item.append(dot,text('span','Electrodo (referencia espacial)'));$('nodeLegend').append(item);
+  }
+  for(const count of refs){const item=text('span','','node-key'),dot=text('i','','node-dot');dot.style.width=dot.style.height=`${2*(orbital?ORBIT_STYLE.neuronRadius:markerRadius(count))}px`;item.append(dot,text('span',orbital?'Neurona':count));$('nodeLegend').append(item);}
+  $('nodeColorNote').textContent=spatial?'El gradiente muestra el índice elegido. Los sectores distinguen células que comparten electrodo.':'El color de cada célula muestra el índice elegido.';
+  const missing=nodes().filter(n=>n.x===null||n.y===null).length;
+  $('layoutNote').textContent=orbital?'Cada punto negro pequeño es un electrodo en su coordenada original. Las neuronas asociadas se distribuyen en una órbita fija: cada una es un nodo y recibe sus propias conexiones. La órbita es esquemática y no indica la posición física de la neurona.'+(missing?` Hay ${missing} unidades sin coordenadas; puedes consultarlas en la vista circular.`:''):spatial?'Un punto por electrodo, como en Python. El área es proporcional a n^0,6, donde n es el número de unidades. Las coordenadas originales se conservan.':'Cada nodo es una célula. La distribución circular es esquemática y no representa distancias físicas.';
+  $('internalNote').textContent=spatial?'Las conexiones entre células que comparten un punto se ocultan como trazos. Activa esta opción para marcar sus contornos. Las conexiones se conservan en la exportación y en los cálculos.':'Las conexiones entre neuronas del mismo electrodo también se dibujan. Activa esta opción para marcar en verde el contorno de las neuronas implicadas.';
+}
+function matrixRGB(value){const t=Math.min(1,Math.abs(value)),end=value<0?[187,90,73]:[57,119,165];return end.map(v=>Math.round(255*(1-t)+v*t));}
+function residualMatrixRaster(){
+  const matrix=graph.residual_matrix;if(matrixRasters.has(matrix))return matrixRasters.get(matrix);
+  const n=nodes().length,raster=document.createElement('canvas');raster.width=raster.height=n;
+  const painter=raster.getContext('2d'),pixels=painter.createImageData(n,n);
+  let pairs=0,minimum=Infinity,maximum=-Infinity;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const estimable=matrixPairEstimable(i,j),value=matrix.values[i][j],rgb=estimable?matrixRGB(value):[185,194,201],offset=(i*n+j)*4;
+    pixels.data.set([...rgb,255],offset);
+    if(i<j&&estimable){pairs++;minimum=Math.min(minimum,value);maximum=Math.max(maximum,value);}
+  }
+  painter.putImageData(pixels,0,0);
+  const result={raster,pairs,minimum:pairs?minimum:null,maximum:pairs?maximum:null};matrixRasters.set(matrix,result);return result;
+}
+function renderMatrixMetrics(){
+  const summary=residualMatrixRaster(),estimable=graph.residual_matrix.estimable.filter(Boolean).length;
+  $('graphMode').textContent='Descriptiva · sin selección estadística';$('graphMetrics').replaceChildren();
+  const values=[['Neuronas estimables',`${estimable}/${nodes().length}`],['Pares estimables',summary.pairs.toLocaleString('es-CL')],['Rango de r',summary.pairs?`${fmt(summary.minimum)} a ${fmt(summary.maximum)}`:'—'],['Repeticiones',graph.reference.trials]];
+  for(const [label,value] of values){const div=text('div','','metric');div.append(text('strong',value),text('span',label));$('graphMetrics').append(div);}
+  $('graphStatus').hidden=false;$('graphStatus').textContent='Vista descriptiva sin selección de aristas. Incluye pares que no superan BH o BY; su presencia no demuestra significancia. La diagonal representa la autocorrelación de cada neurona y se excluye del CSV de pares.';
+}
+function matrixCellAtPointer(px,py){const {left,top,size}=MATRIX_STYLE,n=nodes().length;if(px<left||py<top||px>=left+size||py>=top+size)return null;return [Math.floor((py-top)*n/size),Math.floor((px-left)*n/size)];}
+function matrixCellDescription(i,j){const nn=nodes(),prefix=`${nn[i].id} × ${nn[j].id}`;return matrixPairEstimable(i,j)?`${prefix} · r residual: ${fmt(graph.residual_matrix.values[i][j],6)}${i===j?' · diagonal (autocorrelación)':''} · descriptivo, sin prueba de significancia`:`${prefix} · No estimable: al menos una neurona no tiene variación residual suficiente.`;}
+function drawResidualMatrix(){
+  const {left,top,size}=MATRIX_STYLE,nn=nodes(),n=nn.length,ratio=Math.max(1,canvas.getBoundingClientRect().width/900)*(window.devicePixelRatio||1),width=Math.round(900*ratio),height=Math.round(640*ratio);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  ctx.setTransform(width/900,0,0,height/640,0,0);ctx.clearRect(0,0,900,640);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(residualMatrixRaster().raster,left,top,size,size);ctx.strokeStyle='#526879';ctx.lineWidth=1;ctx.strokeRect(left,top,size,size);
+  ctx.fillStyle='#344f64';ctx.font='13px system-ui';ctx.textAlign='center';
+  const ticks=[...new Set(Array.from({length:Math.min(6,n)},(_,k)=>Math.round(k*(n-1)/Math.max(1,Math.min(6,n)-1))))];
+  for(const index of ticks){const position=(index+.5)*size/n;ctx.fillText(index+1,left+position,top-10);ctx.fillText(index+1,left-20,top+position+4);}
+  ctx.fillText('Neuronas · orden original',left+size/2,top+size+27);
+  ctx.textAlign='left';ctx.fillText('r residual',650,top+5);
+  for(let k=0;k<100;k++){ctx.fillStyle=`rgb(${matrixRGB(1-2*k/99).join(',')})`;ctx.fillRect(650,top+20+k*2,22,2.1);}
+  ctx.fillStyle='#344f64';ctx.fillText('+1',682,top+27);ctx.fillText('0',682,top+124);ctx.fillText('−1',682,top+220);
+  ctx.fillStyle=MATRIX_STYLE.missing;ctx.fillRect(650,top+246,18,18);ctx.fillStyle='#344f64';ctx.fillText('No estimable',680,top+260);
+  ctx.fillText('Todas las repeticiones',650,top+302);ctx.fillText('Sin filtro BH / BY',650,top+326);
+  const selected=nn.findIndex(node=>node.id===$('unit').value.trim());
+  if(selected>=0){const cell=size/n;ctx.strokeStyle='#00677e';ctx.lineWidth=1.5;ctx.strokeRect(left,top+selected*cell,size,cell);ctx.strokeRect(left+selected*cell,top,cell,size);}
+  const tooltip=$('nodeTooltip');tooltip.hidden=!matrixHover;
+  if(matrixHover){
+    const [i,j]=matrixHover,cell=size/n,x=left+(j+.5)*cell,y=top+(i+.5)*cell;ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.strokeRect(left+j*cell,top+i*cell,cell,cell);
+    tooltip.textContent=matrixCellDescription(i,j);tooltip.style.left=`${Math.max(8,Math.min((x+12)*canvas.clientWidth/900,canvas.clientWidth-tooltip.offsetWidth-8))}px`;tooltip.style.top=`${Math.max(8,Math.min((y-12)*canvas.clientHeight/640-tooltip.offsetHeight,canvas.clientHeight-tooltip.offsetHeight-8))}px`;
+  }
+  $('hoverInfo').textContent=matrixHover?matrixCellDescription(...matrixHover):'Pasa el cursor sobre una celda para consultar las dos neuronas y su r residual. Busca una unidad para resaltar su fila y columna.';
+  $('nodeLegend').replaceChildren(text('span','Color de la celda: Pearson residual · rojo negativo · blanco cero · azul positivo · gris no estimable.'));
+  $('nodeColorNote').textContent='La matriz usa r residual. Los índices celulares y sus cortes no modifican sus colores.';
+  $('layoutNote').textContent='Filas y columnas conservan el orden original de las neuronas. Escala fija −1 a +1 para comparar preparaciones. La matriz utiliza todas las repeticiones de este tipo de estímulo y no filtra por significancia.';
+  $('internalNote').textContent='Las posiciones de filas y columnas identifican neuronas; no representan distancias físicas.';
+  canvas.setAttribute('aria-label',`Matriz descriptiva de Pearson residual, ${n} neuronas, sin selección estadística. Escala fija de −1 a +1; gris indica no estimable. Consulta los IDs y r con el cursor o exporta todos los pares estimables en CSV.`);
+}
+function draw(){
+  if(isMatrix()){drawResidualMatrix();return;}
+  const nn=nodes(),orbital=$('layout').value==='orbital',centers=orbital?electrodePositions():null,points=positions(),current=edges(),selection=nn.map((n,i)=>n.id===$('unit').value.trim()?i:-1).filter(i=>i>=0),selected=selection.length?selection:hover,key=$('colorIndex').value;
+  const ratio=Math.max(1,canvas.getBoundingClientRect().width/900)*(window.devicePixelRatio||1),width=Math.round(900*ratio),height=Math.round(640*ratio);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  ctx.setTransform(width/900,0,0,height/640,0,0);
+  const groups=positionGroups(points),radii=[];
+  for(const {ids} of groups.values())for(const i of ids)radii[i]=orbital?ORBIT_STYLE.neuronRadius:markerRadius(ids.length);
+  ctx.clearRect(0,0,900,640);ctx.fillStyle='#526879';ctx.font='14px system-ui';
+  if($('layout').value!=='circular'){
+    ctx.strokeStyle='#dce6ec';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(45,35);ctx.lineTo(45,585);ctx.lineTo(860,585);ctx.stroke();ctx.fillText(orbital?'Electrodos: coordenadas originales · neuronas: separación esquemática':'x / y: escala original del CSV de electrodos',50,620);
+  }else ctx.fillText('Esquema por célula · sin distancia física',50,620);
+  if(orbital){
+    ctx.strokeStyle='#e4ebef';ctx.lineWidth=.7;
+    for(const {p} of positionGroups(centers).values()){ctx.beginPath();ctx.arc(...p,ORBIT_STYLE.radius,0,2*Math.PI);ctx.stroke();}
+  }
+  const oriented=new Set((current||[]).filter(e=>e[3]).map(e=>`${e[0]},${e[1]}`));
+  const visible=[],internalNodes=new Set();
+  for(const edge of current||[]){
+    const [i,j]=edge,a=points[i],b=points[j];if(!a||!b)continue;
+    if(nn[i].x!==null&&nn[i].x===nn[j].x&&nn[i].y===nn[j].y){internalNodes.add(i);internalNodes.add(j);}
+    // Una conexión entre células del mismo electrodo queda dentro del marcador.
+    // Se indica opcionalmente con el contorno, sin dibujar un bucle.
+    if(i===j||(a[0]===b[0]&&a[1]===b[1])){internalNodes.add(i);internalNodes.add(j);}
+    else visible.push(edge);
+  }
+  const highlightedEdges=visible.filter(e=>selected.includes(e[0])||selected.includes(e[1]));
+  // Se dibuja toda la red y luego se resaltan las conexiones de la selección.
+  // La selección nunca reduce la opacidad de las demás aristas.
+  function drawEdge([i,j,w,arrow],highlighted=false){
+    const a=points[i],b=points[j];if(!a||!b)return;
+    ctx.strokeStyle=w<0?GRAPH_STYLE.negative:GRAPH_STYLE.positive;ctx.fillStyle=ctx.strokeStyle;ctx.globalAlpha=highlighted?1:.78;ctx.lineWidth=highlighted?2.8:1.5;
+    const dx=b[0]-a[0],dy=b[1]-a[1],distance=Math.hypot(dx,dy),ux=dx/distance,uy=dy/distance;
+    const straight=orbital&&nn[i].x===nn[j].x&&nn[i].y===nn[j].y;
+    let offset=!straight&&arrow&&oriented.has(`${j},${i}`)?18:0;
+    // Las neuronas del mismo electrodo se conectan con segmentos rectos.
+    if(orbital&&!straight&&distance<24&&!offset){const center=centers[i],side=-uy*((a[0]+b[0])/2-center[0])+ux*((a[1]+b[1])/2-center[1]);offset=(side<0?-1:1)*10;}
+    const control=[(a[0]+b[0])/2-uy*offset,(a[1]+b[1])/2+ux*offset];
+    const startAngle=orbital?Math.atan2(control[1]-a[1],control[0]-a[0]):Math.atan2(dy,dx),endAngle=orbital?Math.atan2(b[1]-control[1],b[0]-control[0]):Math.atan2(dy,dx);
+    const endInset=radii[j]+(straight?1:2);
+    const start=[a[0]+Math.cos(startAngle)*(radii[i]+1),a[1]+Math.sin(startAngle)*(radii[i]+1)],head=[b[0]-Math.cos(endAngle)*endInset,b[1]-Math.sin(endAngle)*endInset];
+    ctx.beginPath();ctx.moveTo(...start);if(straight)ctx.lineTo(...head);else ctx.quadraticCurveTo(...control,...head);const angle=straight?Math.atan2(dy,dx):Math.atan2(head[1]-control[1],head[0]-control[0]);
+    const arrowSize=straight?Math.min(8,Math.hypot(head[0]-start[0],head[1]-start[1])/3):orbital?Math.min(8,(Math.hypot(control[0]-start[0],control[1]-start[1])+Math.hypot(head[0]-control[0],head[1]-control[1]))/3):8;
+    ctx.stroke();if(arrow){ctx.beginPath();ctx.moveTo(...head);ctx.lineTo(head[0]-arrowSize*Math.cos(angle-.4),head[1]-arrowSize*Math.sin(angle-.4));ctx.lineTo(head[0]-arrowSize*Math.cos(angle+.4),head[1]-arrowSize*Math.sin(angle+.4));ctx.closePath();ctx.fill();}
+  }
+  visible.forEach(e=>drawEdge(e));highlightedEdges.forEach(e=>drawEdge(e,true));
+  ctx.globalAlpha=1;
+  if(orbital){ctx.fillStyle='#000';for(const {p} of positionGroups(centers).values()){ctx.beginPath();ctx.arc(...p,ORBIT_STYLE.electrodeRadius,0,2*Math.PI);ctx.fill();}}
+  for(const {p,ids} of groups.values()){
+    const radius=radii[ids[0]],highlight=ids.some(i=>selected.includes(i)),outline=$('markInternal').checked&&ids.some(i=>internalNodes.has(i))?GRAPH_STYLE.internal:GRAPH_STYLE.outline;
+    ids.forEach((i,k)=>{ctx.beginPath();ctx.moveTo(...p);ctx.arc(p[0],p[1],radius,2*Math.PI*k/ids.length-Math.PI/2,2*Math.PI*(k+1)/ids.length-Math.PI/2);ctx.closePath();ctx.fillStyle=color(nn[i][key]);ctx.fill();});
+    ctx.beginPath();ctx.arc(...p,radius,0,2*Math.PI);ctx.strokeStyle=outline;ctx.lineWidth=GRAPH_STYLE.outlineWidth;ctx.stroke();
+    if(highlight){ctx.beginPath();ctx.arc(...p,radius+3,0,2*Math.PI);ctx.strokeStyle=outline;ctx.lineWidth=2.4;ctx.stroke();}
+  }
+  if(current===null){ctx.fillStyle='#fff8e9';ctx.fillRect(200,260,500,75);ctx.fillStyle='#71521c';ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText(calculationPending()?'Análisis pendiente de cálculo':'No estimable para esta selección',450,290);ctx.font='14px system-ui';ctx.fillText(calculationPending()?'Ejecuta el generador para completar esta condición.':currentFrame()?.reasons?.[$('method').value]||graph.reasons?.[$('method').value]||($('method').value.startsWith('residual_')?($('protocol').value==='tablero'?'Residual de tablero: una sola presentación.':'Residual: faltan repeticiones por fase.'):'El intervalo no contiene exposición suficiente.'),450,317,470);ctx.textAlign='left';}
+  $('hoverInfo').textContent=hover.length?hover.map(i=>`${nn[i].id} · ${key}: ${fmt(nn[i][key])} · ${category(nn[i][key],key,nn[i].chirp_available)} · ${nn[i].x===null?'sin coordenada':`electrodo ${nn[i].electrode}`}`).join(' | '):current?.length===0?'Sin aristas seleccionadas para este método y condición.':'Pasa el mouse sobre un nodo para ver su nombre. Selecciona una célula para resaltar sus conexiones.';
+  renderHoverLabel(points,nn);
+  renderNodeLegend();
+  canvas.setAttribute('aria-label',`Red ${methodName()}, ${nn.length} células, ${current===null?'aristas no estimables':`${current.length} aristas`}. Consulta los nodos con el mouse y exporta las conexiones en CSV.`);
+}
+function renderCategories(){const key=$('colorIndex').value,counts=new Map();
+  for(const n of nodes()){
+    const c=category(n[key],key,n.chirp_available);counts.set(c,(counts.get(c)||0)+1);
+  }
+  $('categorySummary').textContent=[...counts].map(([label,count])=>`${label}: ${count}`).join(' · ');
+  renderEdgeTypeMetrics();renderLiteratureMetrics();
+}
+function selectNode(id){$('unit').value=id;draw();}
+function download(name,data,type='application/json'){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function csv(rows){if(!rows.length)return '';const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];const cell=v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};return '\uFEFF'+[keys.map(cell).join(','),...rows.map(r=>keys.map(k=>cell(r[k])).join(','))].join('\r\n');}
+function session(){
+  const frame=currentFrame(),speed=playbackSettings(),matrix=isMatrix();
+  return {schema:14,matriz_descriptiva:matrix,escala_correlacion:matrix?[-1,1]:null,significancia_evaluada:!matrix,
+    inicio_s:frame?.start??(isChirpCondition()?graph.analysis_intervals[0][0]:null),
+    fin_s:frame?.end??(isChirpCondition()?graph.analysis_intervals.at(-1)[1]:null),
+    exposicion_s:frame?.exposure??(isChirpCondition()?graph.exposure:null),
+    reloj_registro_s:isTemporal()?playbackTime:null,
+    modo_reproduccion:speed.mode==='blocks'?'bloques_temporales':'tiempo_registro',
+    velocidad_reproduccion:speed.mode==='time'?speed.rate:null,bloques_por_segundo:speed.mode==='blocks'?speed.rate:null,
+    preparacion:$('reg').value,experimento:$('protocol').value,condicion:$('condition').value,
+    metodo:matrix?'pearson_residual_descriptivo':$('method').value,
+    vista:matrix?'matriz_descriptiva':$('view').value,ventana:+$('frame').value,
+    modo_temporal:isTemporal()?(isPhaseView()?'por_fase_residual_local':'acumulativo'):null,
+    estimacion_temporal:frame?.estimate_id??null,referencia_temporal:frame?.reference??null,
+    referencia_residual:!isTemporal()&&isChirpCondition()?graph.reference:null,
+    seleccion_estadistica:matrix?{type:'none',correction:'none',inference:false}:currentSelection(),
+    tipo_estimulo_chirp:isChirpCondition()?graph.condition:null,segmentacion:DATA.config.temporal_schedule,
+    evento:frame?.segment??null,calculos_temporales_pendientes:temporalPending(),calculo_pendiente:calculationPending(),
+    mostrar_estimulo:$('showStimulus').checked,estimulo:stimulusVideoUrl?'video_local':'esquema_eventos',
+    inicio_video_en_registro_s:Number($('stimulusOffset').value),indice:matrix?null:$('colorIndex').value,
+    representacion:matrix?'r_residual':$('colorMode').value,estilo_nodos:matrix?null:'index',
+    marcar_conexiones_internas:!matrix&&$('markInternal').checked,unidades_mostradas:nodes().length,
+    unidades_evaluadas:evaluatedCount(),poblacion_evaluada:'completa',cortes:structuredClone(cuts),
+    cortes_exploratorios:true,densidad_aristas_por_tipo:matrix?null:edgeTypeDensities(),formulas:DATA.config,ubicacion:$('layout').value};
+}
+function exportEdgeTypeDensities(){
+  if(isMatrix())return;
+  const data=edgeTypeDensities();if(data.status!=='ready')return;
+  const s=session(),rows=data.rows.map(row=>({registro:s.preparacion,experimento:s.experimento,condicion:s.condicion,
+    metodo:s.metodo,vista:s.vista,evento:s.evento?.label??null,estimacion:s.estimacion_temporal,
+    indice:data.index,corte_inferior:data.cutoffs[0],corte_superior:data.cutoffs[1],tipo_i:row.type_i,tipo_j:row.type_j,
+    celulas_i:row.nodes_i,celulas_j:row.nodes_j,aristas:row.edges,parejas_posibles:row.possible,
+    densidad:row.density,densidad_porcentaje:row.density===null?null:100*row.density,
+    celulas_sin_clasificacion:data.excluded_nodes,aristas_sin_clasificacion:data.excluded_edges,
+    correccion:s.seleccion_estadistica?.correction??correctionName(),q:s.seleccion_estadistica?.alpha??null,
+    resumen:'descriptivo_parejas_unicas',inicio_s:s.inicio_s,fin_s:s.fin_s}));
+  download('densidades_por_tipo_celular.csv',csv(rows),'text/csv;charset=utf-8');
+}
+function exportEdges(){
+  if(isMatrix()){exportResidualMatrix();return;}
+  const current=edges();
+  if(current===null){$('exportError').textContent=calculationPending()?'Primero ejecuta los cálculos de esta condición.':'Esta selección no es estimable.';return;}
+  $('exportError').textContent='';
+  const nn=nodes(),s=session(),frame=currentFrame(),reference=s.referencia_temporal??s.referencia_residual,correction=correctionName();
+  const selectionLabel=isTemporal()?(isPhaseView()?'BH_conjunto_pares_fases_locales':'BY_conjunto_pares_prefijos'):DATA.config.temporal_final_matches_global&&$('method').value==='residual_BY'?'BY_conjunto_pares_prefijos_global_final':isChirpCondition()?`${correction}_chirp_tipo_estimulo_independiente`:'BY_original';
+  const metadata={registro:s.preparacion,experimento:s.experimento,condicion:s.condicion,metodo:s.metodo,vista:s.vista,
+    modo_temporal:s.modo_temporal,evento:frame?.segment?.label??null,estimacion:s.estimacion_temporal,
+    referencia:reference?.type??null,fase_referencia:reference?.phase??null,repeticiones_referencia:reference?.trials??null,
+    intervalos_referencia:reference?JSON.stringify(reference.analysis_intervals):null,
+    referencias_media:reference?.mean_references?JSON.stringify(reference.mean_references):null,
+    eventos_soporte:reference?.support_indices?.join(';')??null,
+    inicio_actividad_s:frame?.segment?.analysis_start??null,fin_actividad_s:frame?.segment?.analysis_end??null,
+    poblacion_evaluada:s.poblacion_evaluada,unidades_evaluadas:s.unidades_evaluadas,
+    familia_hipotesis:s.seleccion_estadistica?.family_size??null,
+    ajuste_retardos:s.seleccion_estadistica?.lag_correction??null,
+    ajuste_temporal:s.seleccion_estadistica?.temporal_correction??null,
+    contrato_temporal:s.seleccion_estadistica?.contract??null,
+    calculo_p:s.seleccion_estadistica?.p_computation??null,efecto:s.seleccion_estadistica?.effect??null,
+    bin_s:s.seleccion_estadistica?.bin_s??DATA.config.bin_s,
+    ventana_jitter_s:s.seleccion_estadistica?.jitter_s??null,
+    retardos_probados_ms:s.seleccion_estadistica?.lags_ms?.join(';')??null,
+    seleccion_retrospectiva:s.seleccion_estadistica?.retrospective??null,
+    inicio_s:s.inicio_s,fin_s:s.fin_s,exposicion_s:s.exposicion_s,seleccion:selectionLabel};
+  const rows=current.map(([i,j,w,arrow,lag,p,q,pKind])=>({...metadata,estado:'arista_significativa',
+    unidad_i:nn[i].id,unidad_j:nn[j].id,orientada:arrow,peso:w,p_sin_ajuste:p??null,tipo_p:pKind??null,
+    [`q_${correction}`]:q??null,[`umbral_q_${correction}`]:s.seleccion_estadistica?.alpha??null,retardo_ms:lag,
+    coordenadas_disponibles:nn[i].x!==null&&nn[j].x!==null}));
+  if(!rows.length)rows.push({...metadata,estado:'sin_aristas_significativas',unidad_i:null,unidad_j:null,
+    orientada:null,peso:null,p_sin_ajuste:null,tipo_p:null,[`q_${correction}`]:null,
+    [`umbral_q_${correction}`]:s.seleccion_estadistica?.alpha??null,retardo_ms:null,coordenadas_disponibles:null});
+  download('aristas.csv',csv(rows),'text/csv;charset=utf-8');
+}
+function exportResidualMatrix(){
+  $('exportError').textContent='';const nn=nodes(),s=session(),reference=s.referencia_residual,rows=[];
+  for(let i=0;i<nn.length;i++)for(let j=i+1;j<nn.length;j++)if(matrixPairEstimable(i,j))rows.push({
+    registro:s.preparacion,experimento:s.experimento,condicion:s.condicion,metodo:s.metodo,vista:s.vista,
+    unidad_i:nn[i].id,unidad_j:nn[j].id,r_residual:graph.residual_matrix.values[i][j],
+    seleccion:'ninguna_descriptivo',significancia_evaluada:false,
+    repeticiones:reference?.trials??null,referencia_residual:reference?.type??null,
+    intervalos_analizados:JSON.stringify(reference?.analysis_intervals??graph.analysis_intervals),
+    exposicion_s:graph.exposure,bin_s:graph.residual_matrix.bin_s??DATA.config.bin_s??.02});
+  const output=rows.length?csv(rows):'registro,experimento,condicion,metodo,vista,unidad_i,unidad_j,r_residual,seleccion,significancia_evaluada,repeticiones,referencia_residual,intervalos_analizados,exposicion_s,bin_s\r\n';
+  download('correlaciones_residuales_descriptivas.csv',output,'text/csv;charset=utf-8');
+}
+
+options($('reg'),Object.keys(DATA.samples).sort().map(r=>[r,`${r} · ${DATA.samples[r].genotipo} · ${DATA.samples[r].sexo}`]));options($('protocol'),Object.entries(PROTOCOL_NAMES));
+$('reg').onchange=rebuildConditions;$('protocol').onchange=rebuildConditions;$('condition').onchange=setMethods;$('method').onchange=()=>{if(!isTemporal()){if(isChirpCondition())chirpGlobalMethod=$('method').value;else globalMethod=$('method').value;}renderGraph();};$('view').onchange=setMethods;
+$('frame').oninput=()=>{stop();renderFrame();};$('play').onclick=play;$('reset').onclick=()=>{stop();$('frame').value=0;renderFrame();};
+$('speed').onchange=()=>{const playing=timer!==null;stop();if(playing)play();else renderPlaybackClock();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+$('showStimulus').onchange=()=>renderStimulus();$('stimulusOffset').oninput=()=>renderStimulus();
+$('clearStimulusVideo').onclick=()=>{clearStimulusVideo();renderStimulus();};
+$('stimulusFile').onchange=()=>{
+  const file=$('stimulusFile').files[0];if(!file)return;
+  clearStimulusVideo(false);stimulusVideoUrl=URL.createObjectURL(file);stimulusVideoKey=stimulusKey();
+  $('stimulusVideo').src=stimulusVideoUrl;$('stimulusFileStatus').textContent=`${file.name} · vídeo local de esta preparación y condición. Ajusta el inicio si es necesario.`;renderStimulus();
+};
+$('stimulusVideo').onloadedmetadata=()=>renderStimulus();
+$('stimulusVideo').onerror=()=>{if(!stimulusVideoUrl)return;clearStimulusVideo();$('stimulusFileStatus').textContent='El navegador no puede leer este vídeo. Prueba otro formato. Se muestra el esquema.';renderStimulus();};
+window.addEventListener('pagehide',()=>{stop();if(stimulusVideoUrl)URL.revokeObjectURL(stimulusVideoUrl);});
+$('layout').onchange=()=>{const index=$('frame').value,time=playbackTime;renderGraph();if(isTemporal()){$('frame').value=index;renderFrame();playbackTime=time;renderPlaybackClock();}};$('markInternal').onchange=draw;window.addEventListener('resize',()=>{hover=[];draw();});$('unit').oninput=draw;$('clearUnit').onclick=()=>{hover=[];selectNode('');};
+canvas.onmousemove=event=>{const box=canvas.getBoundingClientRect(),px=(event.clientX-box.left)*900/box.width,py=(event.clientY-box.top)*640/box.height;if(isMatrix()){matrixHover=matrixCellAtPointer(px,py);hover=[];}else{matrixHover=null;hover=nodesAtPointer(px,py);}draw();};canvas.onmouseleave=()=>{hover=[];matrixHover=null;draw();};
+canvas.onclick=event=>{
+  const box=canvas.getBoundingClientRect(),px=(event.clientX-box.left)*900/box.width,py=(event.clientY-box.top)*640/box.height;
+  if(isMatrix()){matrixHover=matrixCellAtPointer(px,py);hover=[];selectNode(matrixHover?nodes()[matrixHover[0]].id:'');}
+  else{matrixHover=null;hover=nodesAtPointer(px,py);selectNode(hover.length?nodes()[hover[0]].id:'');}
+};
+function refreshColor(){const key=$('colorIndex').value;[$('low').value,$('high').value]=cuts[key];$('legendLeft').textContent=key==='PI'?'OFF · −1':'Sostenida · −1';$('legendRight').textContent=key==='PI'?'ON · +1':'Transiente · +1';$('cutError').textContent='';draw();renderCategories();}
+$('colorIndex').onchange=refreshColor;$('colorMode').onchange=()=>{draw();renderCategories();};
+for(const id of ['low','high'])$(id).oninput=()=>{const low=Number($('low').value),high=Number($('high').value);if($('low').value===''||$('high').value===''||!Number.isFinite(low)||!Number.isFinite(high)||low< -1||high>1||low>=high){$('cutError').textContent='Usa −1 ≤ corte inferior < corte superior ≤ 1.';return;}$('cutError').textContent='';cuts[$('colorIndex').value]=[low,high];draw();renderCategories();};
+$('exportEdges').onclick=exportEdges;$('exportEdgeTypes').onclick=exportEdgeTypeDensities;$('exportSession').onclick=()=>download('configuracion_explorador.json',JSON.stringify(session(),null,2));
+if(Object.keys(DATA.samples).length){rebuildConditions();refreshColor();}else{$('methodNote').textContent='Base sin preparaciones cargadas. Inicia el laboratorio local (Abrir laboratorio o python3 laboratorio.py servir) e importa tus datos en "Importar datos a la base procesada".';}
+</script>
+<script>'use strict';
+// Selección verificable antes de transferir: nunca se envía el resto de la carpeta.
+function seleccionarEntradas(files, chirpRaw=6){
+  if(!Number.isInteger(chirpRaw)||chirpRaw<1||chirpRaw>9999)throw Error('Selecciona un raw de chirp válido.');
+  const entries=Array.from(files).map(file=>({file,path:file.webkitRelativePath||file.name}));
+  function unique(candidates,label){
+    if(candidates.length!==1)throw Error(`${label}: ${candidates.length?'hay varios archivos candidatos; selecciona una carpeta con un único sorting':'falta el archivo requerido'}.`);
+    return candidates[0];
+  }
+  const result=[];
+  for(const [protocol,raw] of [['chirp',chirpRaw],['barras',8],['tablero',9],['imagenes',10]]){
+    const rawName='datos'+String(raw).padStart(4,'0');
+    const rawPattern=new RegExp('(?:^|[_/])'+rawName+'(?:[._/]|$)');
+    for(const ext of ['hdf5','csv']){
+      const normalized=entries.filter(e=>e.path.split('/').length<=2&&e.file.name===`${protocol}.${ext}`);
+      const candidates=normalized.length?normalized:entries.filter(e=>ext==='hdf5'
+        ? /(?:^|\/)sorting\/.+\.hdf5$/i.test(e.path)&&rawPattern.test(e.path)
+        : e.path.includes(`/sync/${rawName}/`)&&/^event_list.*\.csv$/i.test(e.file.name)&&!e.file.name.includes('photodiode'));
+      const entry=unique(candidates,`${protocol} · ${ext} (raw ${raw})`);
+      result.push({...entry,name:`${protocol}.${ext}`});
+    }
+  }
+  const normalized=entries.filter(e=>e.file.name==='coordenadas.csv'&&e.path.split('/').length<=2);
+  const coords=unique(normalized.length?normalized:entries.filter(e=>/_unit_coordinates\.csv$/i.test(e.file.name)&&e.path.split('/').length<=2),'Coordenadas');
+  result.push({...coords,name:'coordenadas.csv'});
+  return result;
+}
+
+async function calcularHuellas(entries,onProgress=()=>{}){
+  const hashes={};
+  if(!globalThis.crypto?.subtle)return hashes;
+  for(const entry of entries.filter(e=>e.name.endsWith('.hdf5'))){
+    // Los archivos grandes se verifican por streaming en Python antes de incorporarlos.
+    if(entry.file.size>128*1024*1024)continue;
+    onProgress(entry.name);
+    const digest=await crypto.subtle.digest('SHA-256',await entry.file.arrayBuffer());
+    hashes[entry.name]=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  return hashes;
+}
+
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={seleccionarEntradas,calcularHuellas};
+}else{
+  (function iniciarImportacion(){
+    const el=id=>document.getElementById(id);
+    let token=null,available=false,selected=[],job=null,timer=null,transferring=false,known=[];
+    const form=el('importForm'),progress=el('importProgress');
+    if(location.hash==='#importar')document.querySelector('#importar > details').open=true;
+    function running(){return transferring||job&&['subiendo','procesando'].includes(job.estado);}
+    function controls(){
+      for(const field of form.querySelectorAll('input,select'))field.disabled=Boolean(running());
+      el('importSubmit').disabled=!available||Boolean(running())||selected.length!==9;
+      el('importRecalculate').disabled=!available||Boolean(running());
+      el('importReconnect').hidden=available||location.protocol==='file:';
+      el('importCancel').hidden=!available||job?.estado!=='subiendo'||transferring;
+      el('importClose').hidden=!available;
+      el('importClose').disabled=Boolean(running());
+    }
+    async function api(path,method='GET',body){
+      const headers={};
+      if(method!=='GET')headers['X-Neuro-Token']=token;
+      if(body&&!(body instanceof File)){headers['Content-Type']='application/json';body=JSON.stringify(body);}
+      const response=await fetch(path,{method,headers,body,cache:'no-store'});
+      const data=await response.json();
+      if(!response.ok){const error=Error(data.error||'No se pudo completar la solicitud.');error.codigo=data.codigo;throw error;}
+      return data;
+    }
+    function message(text,error=false){
+      el('importTask').hidden=false;
+      el('importStatus').textContent=text;
+      el('importStatus').classList.toggle('error',error);
+    }
+    function render(data){
+      token=data.token;known=data.muestras;available=true;job=data.tarea;
+      if(data.genotipos){
+        el('importGenotypes').replaceChildren(...data.genotipos.map(name=>{
+          const option=document.createElement('option');option.value=name;return option;
+        }));
+      }
+      el('importConnection').textContent='Laboratorio listo. Selecciona la carpeta para importar sus datos a esta base.';
+      if(job){
+        message(job.mensaje,job.estado==='error');
+        el('importLog').textContent=job.log;
+        progress.hidden=!['subiendo','procesando'].includes(job.estado);
+        if(job.estado==='procesando')progress.removeAttribute('value');
+        el('importReload').hidden=job.estado!=='completo';
+      }
+      controls();
+    }
+    function pollLater(){
+      clearTimeout(timer);
+      if(job&&['subiendo','procesando'].includes(job.estado))timer=setTimeout(connect,1500);
+    }
+    async function connect(){
+      if(!['http:','https:'].includes(location.protocol))return;
+      try{render(await api('/api/estado'));pollLater();}
+      catch(error){
+        available=false;controls();
+        el('importConnection').textContent='El laboratorio está desconectado. Vuelve a abrir «Abrir laboratorio.desktop» para continuar desde la página.';
+        if(job){message('Se perdió la conexión. El cálculo puede seguir activo; vuelve a conectar para consultar su estado.',true);timer=setTimeout(connect,3000);}
+      }
+    }
+    function preview(){
+      selected=[];el('importPreview').replaceChildren();el('importPreview').hidden=true;
+      const files=el('importFolder').files;
+      if(!files.length){controls();return;}
+      try{
+        selected=seleccionarEntradas(files,Number(el('importChirpRaw').value));
+        const table=document.createElement('table'),head=table.createTHead().insertRow();
+        for(const name of ['Entrada','Archivo seleccionado','Tamaño']){const th=document.createElement('th');th.textContent=name;head.append(th);}
+        const body=table.createTBody();
+        for(const entry of selected){const row=body.insertRow();for(const text of [entry.name,entry.path,`${(entry.file.size/1024/1024).toFixed(2)} MB`])row.insertCell().textContent=text;}
+        el('importPreview').append(table);el('importPreview').hidden=false;
+        el('importPreviewNote').textContent='Nueve entradas detectadas. Completa los metadatos y pulsa Importar y procesar.';
+        el('importPreviewNote').classList.remove('error');
+      }catch(error){el('importPreviewNote').textContent=error.message;el('importPreviewNote').classList.add('error');}
+      controls();
+    }
+    el('importFolder').addEventListener('change',()=>{
+      const first=el('importFolder').files[0];
+      if(first){el('importId').value=(first.webkitRelativePath||'').split('/')[0];el('importIndividual').value='';}
+      preview();
+    });
+    el('importChirpRaw').addEventListener('input',preview);
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(!available||running()||selected.length!==9||!form.reportValidity())return;
+      const id=el('importId').value.trim();
+      if(known.some(name=>name.trim().toLowerCase()===id.toLowerCase())){message(`La preparación ${id} ya existe. No se guardó otra copia. Usa Recalcular base para actualizar sus resultados.`,true);return;}
+      const metadata={id,genotipo:el('importGenotype').value.trim(),sexo:el('importSex').value,
+        individuo:el('importIndividual').value.trim(),edad:el('importAge').value===''?null:Number(el('importAge').value),
+        chirp_raw:Number(el('importChirpRaw').value)};
+      let created=null;
+      transferring=true;controls();clearTimeout(timer);
+      try{
+        el('importReload').hidden=true;progress.hidden=false;progress.removeAttribute('value');
+        message('Comprobando si los datos ya existen…');
+        metadata.huellas=await calcularHuellas(selected,name=>message(`Comprobando duplicados: ${name}`));
+        const data=await api('/api/importar','POST',metadata);created=data.tarea.id;render(data);
+        progress.hidden=false;progress.max=9;progress.value=0;
+        for(const [i,entry] of selected.entries()){
+          message(`Transfiriendo ${i+1}/9: ${entry.file.name}`);
+          await api(`/api/archivo?tarea=${created}&nombre=${encodeURIComponent(entry.name)}`,'PUT',entry.file);
+          progress.value=i+1;
+        }
+        render(await api(`/api/procesar?tarea=${created}`,'POST',{}));
+      }catch(error){
+        if(created){
+          try{
+            const current=await api('/api/estado');
+            render(current.tarea?.id===created&&current.tarea.estado==='subiendo'
+              ?await api(`/api/importar?tarea=${created}`,'DELETE'):current);
+          }catch(ignored){/* Volver a consultar el estado si se perdió la conexión. */}
+        }
+        message(error.message,true);progress.hidden=true;
+      }finally{transferring=false;controls();pollLater();}
+    });
+    el('importRecalculate').addEventListener('click',async()=>{
+      if(!available||running())return;
+      transferring=true;controls();
+      try{render(await api('/api/recalcular','POST',{}));}
+      catch(error){message(error.message,true);}
+      finally{transferring=false;controls();pollLater();}
+    });
+    el('importCancel').addEventListener('click',async()=>{
+      try{render(await api(`/api/importar?tarea=${job.id}`,'DELETE'));clearTimeout(timer);}
+      catch(error){message(error.message,true);}
+    });
+    el('importReconnect').addEventListener('click',connect);
+    el('importReload').addEventListener('click',()=>location.reload());
+    el('importClose').addEventListener('click',async()=>{
+      if(!available||running())return;
+      try{
+        await api('/api/cerrar','POST',{});
+        clearTimeout(timer);available=false;job=null;controls();
+        el('importReload').hidden=true;progress.hidden=true;
+        el('importConnection').textContent='Laboratorio cerrado. Para volver a importar, abre «Abrir laboratorio.desktop».';
+        message('Puedes cerrar esta pestaña. Los resultados quedaron guardados.');
+      }catch(error){message(error.message,true);}
+    });
+    controls();
+    connect();
+  })();
+}
+</script>
+<script id="analysis-browser-config" type="application/json">{"entrada":"H4sIAAAAAAAC/6tWKsksyFeyUipKTUktVtJRSkosTlWyqlYqTswtyAGKWFXX6ijl5afAmOlFiQUZQHZ0bG0tAOlhFoA9AAAA","modulos":{"analisis_grupos.py":"\"\"\"Contrastes automáticos de la base procesada; cada observación es un individuo.\"\"\"\nfrom collections import Counter, defaultdict\nfrom datetime import datetime, timezone\nfrom functools import lru_cache\nimport csv\nimport gzip\nimport hashlib\nimport itertools\nimport json\nimport math\nfrom pathlib import Path\n\nimport numpy as np\nfrom scipy import stats\n\nfrom almacenamiento import sha256\nfrom metricas_procesadas import LABELS, POPULATIONS, poblaciones\n\nROOT = Path(__file__).resolve().parents[1]\nSEED = 20261214\nRESAMPLES = 9999\nBOOTSTRAPS = 10000\nEXACT_LIMIT = 20000\nCEILING = .1\nPROTOCOLS = dict(chirp='Chirp completo', barras='Barras · media de 8 direcciones',\n                 imagenes='Imágenes naturales', tablero='Tablero')\nMETHODS = dict(residual_BY='Pearson residual · BY', correlacion_cruzada='Correlación cruzada',\n               residual_BH='Pearson residual · BH (sensibilidad)')\n\n\ndef guardar_gz(path, value):\n    path.parent.mkdir(parents=True, exist_ok=True)\n    temp = path.with_suffix(path.suffix+'.tmp')\n    with gzip.open(temp, 'wt', encoding='utf-8') as stream:\n        json.dump(value, stream, ensure_ascii=False, allow_nan=False, separators=(',', ':'))\n    temp.replace(path)\n\n\ndef leer(path):\n    with gzip.open(path, 'rt', encoding='utf-8') as stream:\n        return json.load(stream)\n\n\ndef firma(root):\n    return dict(base=sha256(root/'datos/set2/explorador.json.gz'),\n                codigo={name: sha256(root/'scripts'/name) for name in\n                        ('analisis_grupos.py', 'metricas_procesadas.py', 'set2_metricas.py')},\n                semilla=SEED, permutaciones=RESAMPLES, bootstrap=BOOTSTRAPS, techo=CEILING)\n\n\ndef media(values):\n    return float(np.mean(values)) if values and all(v is not None for v in values) else None\n\n\ndef extraer(data):\n    \"\"\"Producto de métodos × estímulos/condiciones × diez poblaciones × métricas.\"\"\"\n    raw = defaultdict(dict)\n    contexts = {}\n    sample_ids = list(data['samples'])\n    expected = defaultdict(set)\n    for graph in data['graphs']:\n        expected[graph['protocol']].add(graph['condition'])\n\n    def add(graph, method, condition, edges, label):\n        code = method+'/'+graph['protocol']+'/'+condition\n        contexts[code] = dict(nombre=label, metodo=method, estimulo=graph['protocol'],\n                              condicion=condition, agregado=False, sensibilidad=method=='residual_BH')\n        raw[code][graph['reg']] = poblaciones(data['nodes'][graph['reg']][graph['protocol']], edges)\n\n    for reg in sample_ids:\n        for graph in (g for g in data['graphs'] if g['reg'] == reg):\n            for method in ('residual_BY', 'correlacion_cruzada'):\n                if method == 'residual_BY' and graph['protocol'] == 'tablero':\n                    continue\n                label = PROTOCOLS[graph['protocol']] if graph['protocol'] != 'barras' else 'Barras · '+graph['condition']\n                add(graph, method, graph['condition'], graph['static'].get(method), label)\n            if graph['protocol'] == 'chirp':\n                for phase, condition in graph.get('chirp_conditions', {}).items():\n                    for method in ('residual_BY', 'residual_BH'):\n                        add(graph, method, phase, condition['static'].get(method), 'Chirp · '+phase)\n        print('Topología y subredes:', reg, flush=True)\n\n    def aggregate(code, sources, metadata):\n        contexts[code] = metadata\n        for reg in sample_ids:\n            raw[code][reg] = {population: {metric: media([\n                raw[source].get(reg, {}).get(population, {}).get(metric) for source in sources])\n                for metric in LABELS} for population in POPULATIONS}\n\n    for method in ('residual_BY', 'correlacion_cruzada'):\n        sources = [method+'/barras/'+condition for condition in sorted(expected.get('barras', []))]\n        bars = method+'/barras/promedio'\n        aggregate(bars, sources, dict(nombre=PROTOCOLS['barras'], metodo=method, estimulo='barras',\n                                     condicion='promedio', agregado=True, sensibilidad=False))\n        protocols = ['chirp', 'barras', 'imagenes'] + (['tablero'] if method=='correlacion_cruzada' else [])\n        sources = [bars if protocol=='barras' else method+'/'+protocol+'/completo' for protocol in protocols]\n        aggregate(method+'/promedio/global', sources, dict(nombre='Promedio global de estímulos', metodo=method,\n            estimulo='promedio', condicion='global', agregado=True, sensibilidad=False, protocolos=protocols))\n    rows = []\n    for code in contexts:\n        for population in POPULATIONS:\n            for metric in LABELS:\n                rows.append(dict(contexto=code, poblacion=population, metrica=metric,\n                    valores={reg: raw[code].get(reg, {}).get(population, {}).get(metric) for reg in sample_ids}))\n    return contexts, rows\n\n\ndef disenos(samples):\n    genotypes = sorted({s['genotipo'] for s in samples.values()}, key=lambda g: (g!='WT', g.casefold()))\n    designs = []\n\n    def add(role, label, groups, coefficients=None, strata=None):\n        designs.append(dict(rol=role, nombre=label, grupos=groups, coeficientes=coefficients, estratos=strata))\n\n    if genotypes:\n        groups = [(g, s) for g in genotypes for s in ('hembra', 'macho')]\n        add('S', 'S · macho − hembra, promedio entre genotipos', groups,\n            [-1/len(genotypes), 1/len(genotypes)]*len(genotypes), list(range(len(genotypes))))\n    for genotype in genotypes:\n        add('S-g', 'Sexo en '+genotype+' · macho − hembra', [(genotype, 'hembra'), (genotype, 'macho')], [-1, 1], [0])\n    for a, b in itertools.combinations(genotypes, 2):\n        groups = [(a, 'hembra'), (a, 'macho'), (b, 'hembra'), (b, 'macho')]\n        add('G', f'G · {b} − {a}, promedio entre sexos', groups, [-.5, -.5, .5, .5], [0, 1])\n        add('G-H', f'G-H · {b} − {a} en hembras', [groups[0], groups[2]], [-1, 1], [0])\n        add('G-M', f'G-M · {b} − {a} en machos', [groups[1], groups[3]], [-1, 1], [0])\n        add('I', f'I · (macho − hembra) {b} − (macho − hembra) {a}', groups, [1, -1, -1, 1])\n        if len(genotypes)>2:\n            add('O', f'O · cuatro grupos: {a} y {b} × sexo', groups)\n    if len(genotypes)>1:\n        add('O', 'O · todos los grupos genotipo × sexo', [(g, s) for g in genotypes for s in ('hembra', 'macho')])\n    return designs\n\n\n@lru_cache(maxsize=32)\ndef pesos(counts, pairs):\n    \"\"\"Permuta etiquetas dentro de estratos; enumeración exacta si es viable.\"\"\"\n    rng = np.random.default_rng(SEED)\n    offsets = np.cumsum((0,)+counts)\n    total = math.prod(math.comb(counts[a]+counts[b], counts[b]) for a, b in pairs)\n    exact = total \u003c= EXACT_LIMIT\n    matrix = np.zeros((total if exact else RESAMPLES, sum(counts)))\n    options = []\n    for a, b in pairs:\n        ids = np.r_[np.arange(offsets[a], offsets[a+1]), np.arange(offsets[b], offsets[b+1])]\n        if exact:\n            options.append(list(itertools.combinations(ids, counts[b])))\n        else:\n            chosen = np.argsort(rng.random((RESAMPLES, len(ids))), axis=1)[:, :counts[b]]\n            matrix[:, ids] -= 1/counts[a]/len(pairs)\n            matrix[np.arange(RESAMPLES)[:, None], ids[chosen]] += (1/counts[a]+1/counts[b])/len(pairs)\n    if exact:\n        for i, selections in enumerate(itertools.product(*options)):\n            for (a, b), chosen in zip(pairs, selections):\n                matrix[i, offsets[a]:offsets[a+1]] = -1/counts[a]/len(pairs)\n                matrix[i, offsets[b]:offsets[b+1]] = -1/counts[a]/len(pairs)\n                matrix[i, list(chosen)] = 1/counts[b]/len(pairs)\n    return matrix, exact\n\n\n@lru_cache(maxsize=12)\ndef particiones(counts):\n    # Matriz indicadora para ANOVA por permutación; mantiene los tamaños de celda.\n    rng = np.random.default_rng(SEED)\n    n = sum(counts)\n    order = np.argsort(rng.random((RESAMPLES, n)), axis=1)\n    output = np.zeros((RESAMPLES, len(counts), n))\n    offset = 0\n    for i, count in enumerate(counts):\n        output[np.arange(RESAMPLES)[:, None], i, order[:, offset:offset+count]] = 1/np.sqrt(count)\n        offset += count\n    return output\n\n\ndef contraste(blocks, design):\n    counts = tuple(map(len, blocks))\n    if not counts or min(counts)\u003c2:\n        raise ValueError('Se requieren al menos dos individuos disponibles en cada celda del contraste.')\n    means = np.array([v.mean() for v in blocks])\n    coefficients = design['coeficientes']\n    values = np.concatenate(blocks)\n    if design['rol'] == 'O':\n        center = values-values.mean()\n        total = float(center@center)\n        observed = float(sum(len(v)*(v.mean()-values.mean())**2 for v in blocks))\n        if total \u003c 1e-24:\n            return 1., 0., 'ANOVA por permutación', 1/(RESAMPLES+1)\n        null = np.sum((particiones(counts)@center)**2, axis=1)\n        p = float((1+np.count_nonzero(null>=observed-max(1e-14, abs(observed)*1e-12)))/(RESAMPLES+1))\n        return p, min(1., observed/total), 'ANOVA por permutación · Monte Carlo', 1/(RESAMPLES+1)\n    effect = float(np.dot(coefficients, means))\n    if design['rol'] == 'I':\n        c = np.array(coefficients)\n        terms = np.array([v.var(ddof=1)/len(v) for v in blocks])*c*c\n        variance = float(terms.sum())\n        if variance \u003c 1e-28:\n            if abs(effect)\u003c1e-14:\n                return 1., effect, 'Contraste Welch–Satterthwaite', None\n            raise ValueError('Sin varianza residual para estimar el error de la interacción.')\n        df = variance**2/sum(t*t/(n-1) for t, n in zip(terms, counts))\n        return float(2*stats.t.sf(abs(effect)/np.sqrt(variance), df)), effect, 'Contraste Welch–Satterthwaite', None\n    if design['rol'] == 'S':\n        pairs = tuple((i, i+1) for i in range(0, len(blocks), 2))\n    elif design['rol'] == 'G':\n        pairs = ((0, 2), (1, 3))\n    else:\n        pairs = ((0, 1),)\n    matrix, exact = pesos(counts, pairs)\n    null = matrix@values\n    tol = max(1e-14, abs(effect)*1e-12)\n    hits = int(np.count_nonzero(abs(null)>=abs(effect)-tol))\n    p = hits/len(null) if exact else (1+hits)/(len(null)+1)\n    return p, effect, 'Permutación bilateral '+('exacta' if exact else 'Monte Carlo'), (1/len(null) if exact else 1/(len(null)+1))\n\n\ndef intervalo(blocks, design, key):\n    seed = int.from_bytes(hashlib.sha256((str(SEED)+key).encode()).digest()[:8], 'little')\n    rng = np.random.default_rng(seed)\n    means = np.array([v[rng.integers(len(v), size=(BOOTSTRAPS, len(v)))].mean(1) for v in blocks])\n    if design['rol'] != 'O':\n        values = np.array(design['coeficientes'])@means\n    else:\n        # Eta²: se necesitan también los segundos momentos de cada remuestreo.\n        rng = np.random.default_rng(seed)\n        sums, sums2 = [], []\n        counts = np.array([len(v) for v in blocks])\n        for v in blocks:\n            bootstrap = v[rng.integers(len(v), size=(BOOTSTRAPS, len(v)))]\n            sums.append(bootstrap.sum(1)); sums2.append((bootstrap**2).sum(1))\n        sums = np.array(sums)\n        grand = sums.sum(0)/counts.sum()\n        between = np.sum(counts[:, None]*(sums/counts[:, None]-grand)**2, axis=0)\n        total = np.sum(sums2, axis=0)-counts.sum()*grand**2\n        values = np.clip(np.divide(between, total, out=np.zeros_like(total), where=total>1e-24), 0, 1)\n    return np.quantile(values, [.025, .975]).tolist()\n\n\ndef analizar(samples, contexts, metrics):\n    designs = disenos(samples)\n    results = []\n    for metric in metrics:\n        values = metric['valores']\n        for number, design in enumerate(designs):\n            blocks = [np.array([values.get(reg) for reg, sample in samples.items()\n                if (sample['genotipo'], sample['sexo']) == tuple(group) and values.get(reg) is not None], float)\n                for group in design['grupos']]\n            counts = {' · '.join(group): len(v) for group, v in zip(design['grupos'], blocks)}\n            row = {k: metric[k] for k in ('contexto', 'poblacion', 'metrica')}\n            row.update(contraste=number, rol=design['rol'], n=sum(counts.values()), n_grupos=counts,\n                       p=None, efecto=None, ic95=None, prueba=None, resolucion_p=None)\n            try:\n                p, effect, method, resolution = contraste(blocks, design)\n                row.update(p=p, efecto=effect, prueba=method, resolucion_p=resolution)\n                if p \u003c CEILING:\n                    key = '|'.join(str(row[k]) for k in ('contexto', 'poblacion', 'metrica', 'contraste'))\n                    row['ic95'] = intervalo(blocks, design, key)\n            except ValueError as exc:\n                row['no_estimable'] = str(exc)\n            results.append(row)\n    # La familia incluye TODOS los contrastes planificados; NE se conserva como p=1.\n    ps = np.array([r['p'] if r['p'] is not None else 1. for r in results])\n    order = np.argsort(ps)\n    q = np.ones(len(ps))\n    if len(ps):\n        q[order] = np.minimum(1, np.minimum.accumulate((ps[order]*len(ps)/np.arange(1, len(ps)+1))[::-1])[::-1])\n    for row, value in zip(results, q):\n        row['q_BH'] = float(value)\n    return designs, results\n\n\ndef ejecutar(root=ROOT, forzar=False):\n    root = Path(root)\n    source = root/'datos/set2/explorador.json.gz'\n    if not source.exists():\n        raise ValueError('No existe una base procesada. Importa una preparación primero.')\n    fingerprint = firma(root)\n    folder = root/'datos/analisis'\n    path = folder/'resultados.json.gz'\n    if not forzar and path.exists() and leer(path).get('fuentes') == fingerprint:\n        print('Análisis vigente: se reutilizan los resultados guardados.', flush=True)\n        return leer(path)\n    data = leer(source)\n    individuals = [str(s.get('individuo', reg)).strip().casefold() for reg, s in data['samples'].items()]\n    if len(set(individuals)) != len(individuals):\n        raise ValueError('La base contiene más de un registro del mismo individuo; resuelve la duplicación antes de contrastar.')\n    metric_signature = {key: fingerprint[key] for key in ('base',)}\n    metric_signature['codigo'] = fingerprint['codigo']\n    cache = folder/'metricas.json.gz'\n    if cache.exists() and (saved:=leer(cache)).get('fuentes') == metric_signature:\n        contexts, metrics = saved['contextos'], saved['metricas']\n    else:\n        contexts, metrics = extraer(data)\n        guardar_gz(cache, dict(fuentes=metric_signature, contextos=contexts, metricas=metrics))\n    print('Calculando', len(metrics), 'combinaciones de red/estímulo/métrica.', flush=True)\n    designs, results = analizar(data['samples'], contexts, metrics)\n    summary = dict(planificados=len(results), estimables=sum(r['p'] is not None for r in results),\n                   relevantes_005=sum(r['p'] is not None and r['p']\u003c.05 for r in results),\n                   ajustados_005=sum(r['p'] is not None and r['q_BH']\u003c.05 for r in results))\n    output = dict(version=1, fuentes=fingerprint, fecha_utc=datetime.now(timezone.utc).isoformat(),\n        muestras=data['samples'], grupos=dict(Counter(s['genotipo']+' · '+s['sexo'] for s in data['samples'].values())),\n        contextos=contexts, poblaciones=POPULATIONS, metricas=LABELS, contrastes=designs,\n        resumen=summary, resultados=results)\n    guardar_gz(path, output)\n    print('Análisis terminado:', summary, flush=True)\n    return output\n\n\nif __name__ == '__main__':\n    ejecutar()\n","metricas_procesadas.py":"\"\"\"Topología de redes ya procesadas, sin dependencias de los registros originales.\"\"\"\nimport numpy as np\nfrom scipy.sparse import csr_matrix\nfrom scipy.sparse.csgraph import connected_components, shortest_path\nfrom set2_metricas import clases, INDICES, TYPE_NAMES\n\nMETRICS = {\n    'eficiencia_global': 'Eficiencia global', 'clustering_medio': 'Clustering medio',\n    'transitividad': 'Transitividad', 'componente_mayor': 'Fracción en componente mayor',\n    'grado_CV': 'CV del grado',\n    **{'asortatividad_'+k: 'Asortatividad · '+k for k in INDICES},\n    **{'participacion_'+k: 'Participación · '+k for k in INDICES},\n}\ndef topologia(nodes,edges):\n    if edges is None or len(nodes) \u003c 2:\n        return {k:None for k in METRICS if k not in ('fano_mediano','CV2_mediano')}\n    n=len(nodes);A=np.zeros((n,n),np.int32)\n    for edge in edges:\n        i,j=edge[:2]\n        if i!=j:\n            A[i,j]=A[j,i]=1\n    sparse=csr_matrix(A);degree=A.sum(1)\n    _,labels=connected_components(sparse,directed=False)\n    largest=np.max(np.bincount(labels))/n\n    if np.any(A):\n        D=shortest_path(sparse,directed=False,unweighted=True,method='D')\n        inverse=np.divide(1.,D,out=np.zeros_like(D),where=np.isfinite(D)&(D>0))\n        efficiency=float(inverse.sum()/(n*(n-1)))\n        # diag(A^3) cuenta dos orientaciones de cada triángulo incidente.\n        triangles2=np.asarray(sparse.multiply(sparse@sparse).sum(axis=1)).ravel()\n    else:\n        efficiency=0.;triangles2=np.zeros(n)\n    triples=degree*(degree-1)\n    cluster=np.divide(triangles2,triples,out=np.zeros(n),where=triples>0)\n    out=dict(eficiencia_global=efficiency,clustering_medio=float(cluster.mean()),\n        transitividad=float(triangles2.sum()/triples.sum()) if triples.sum() else 0.,\n        componente_mayor=float(largest),grado_CV=float(degree.std()/degree.mean()) if degree.mean() else None)\n    for index in INDICES:\n        cc=clases(nodes,index);valid=cc>=0\n        sub=A[np.ix_(valid,valid)];cats=cc[valid]\n        if not len(sub):\n            out['asortatividad_'+index]=None;out['participacion_'+index]=None;continue\n        e=np.zeros((3,3))\n        for i in range(3):\n            for j in range(3):\n                e[i,j]=sub[np.ix_(cats==i,cats==j)].sum()\n        if e.sum():\n            e/=e.sum();a=e.sum(1);expected=float(a@a)\n            assort=(np.trace(e)-expected)/(1-expected) if expected\u003c1-1e-12 else None\n        else:\n            assort=None\n        k=sub.sum(1);mix=np.stack([sub[:,cats==c].sum(1) for c in range(3)],axis=1)\n        fractions=np.divide(mix,k[:,None],out=np.zeros_like(mix,dtype=float),where=k[:,None]>0)\n        part=np.where(k>0,1-np.sum(fractions**2,axis=1),0.)\n        out['asortatividad_'+index]=float(assort) if assort is not None else None\n        out['participacion_'+index]=float(np.mean(part))\n    return out\n\n\nLABELS = {**METRICS, 'n_neuronas': 'Número de neuronas', 'n_aristas': 'Número de aristas',\n          'grado_medio': 'Grado medio', 'densidad': 'Densidad', 'aisladas': 'Fracción de aisladas'}\nPOPULATIONS = {'global': dict(nombre='Red global · todas las células', indice='global', categoria='Todas'),\n    **{f'{index}:{i}': dict(nombre=f'{index} · {name}', indice=index, categoria=name)\n       for index in INDICES for i, name in enumerate(TYPE_NAMES[index])}}\n\n\ndef poblaciones(nodes, edges):\n    \"\"\"Las subredes conservan aisladas y sólo las aristas entre sus células.\"\"\"\n    output = {}\n    for population in POPULATIONS:\n        if population == 'global':\n            ids = np.arange(len(nodes))\n        else:\n            index, category = population.split(':')\n            ids = np.flatnonzero(clases(nodes, index) == int(category))\n        remap = {int(old): new for new, old in enumerate(ids)}\n        subset = [nodes[i] for i in ids]\n        unique = None if edges is None else {tuple(sorted((remap[int(e[0])], remap[int(e[1])])))\n            for e in edges if e[0] != e[1] and e[0] in remap and e[1] in remap}\n        values = topologia(subset, unique)\n        n = len(subset)\n        values['n_neuronas'] = n  # ausencia de una categoría es un conteo válido de cero\n        values['n_aristas'] = len(unique) if unique is not None else None\n        values['grado_medio'] = 2*len(unique)/n if n and unique is not None else None\n        values['densidad'] = 2*len(unique)/(n*(n-1)) if n > 1 and unique is not None else None\n        degree = np.zeros(n, int)\n        for a, b in unique or ():\n            degree[a] += 1; degree[b] += 1\n        values['aisladas'] = float(np.mean(degree == 0)) if n and unique is not None else None\n        output[population] = values\n    return output\n","set2_metricas.py":"\"\"\"Métricas por individuo: pares únicos y denominadores por tipo celular.\n\nPlan fijado en código antes de contrastar etiquetas. Las direcciones de barras\nse promedian con igual peso. Los cortes no son réplicas biológicas.\n\"\"\"\nimport numpy as np\n\nINDICES = ('PI','TI_ON','TI_OFF')\nTYPE_NAMES = {'PI':('OFF','ON–OFF','ON'), 'TI_ON':('Sostenida','Intermedia','Transiente'),\n              'TI_OFF':('Sostenida','Intermedia','Transiente')}\nCUTS = (-.33,.33)\n\n\ndef clases(nodes, index):\n    return np.array([-1 if not n.get('chirp_available') or n.get(index) is None else\n        0 if n[index]\u003cCUTS[0] else 2 if n[index]>CUTS[1] else 1 for n in nodes])\n\n\ndef densidades(nodes, edges):\n    if edges is None:\n        return {}\n    n=len(nodes)\n    unique={(min(e[0],e[1]),max(e[0],e[1])) for e in edges if e[0]!=e[1]}\n    counts=np.zeros(n,int)\n    for a,b in unique:\n        counts[a]+=1; counts[b]+=1\n    out={'densidad':len(unique)/(n*(n-1)/2),'aisladas':float(np.mean(counts==0))}\n    for index in INDICES:\n        cc=clases(nodes,index)\n        for a in range(3):\n            na=int(np.sum(cc==a))\n            for b in range(a,3):\n                nb=int(np.sum(cc==b));possible=na*(na-1)//2 if a==b else na*nb\n                hits=sum((cc[i]==a and cc[j]==b) or (cc[i]==b and cc[j]==a) for i,j in unique)\n                out[f'{index}:{a}-{b}']=hits/possible if possible else None\n    return out\n\n\ndef resumen_grafo(graph, nodes, stats):\n    result={}\n    def add(view,values):\n        result.update({f'{view}/{k}':v for k,v in values.items()})\n    add('global',densidades(nodes,graph['static'].get('residual_BY')))\n    add('cruzada',densidades(nodes,graph['static'].get('correlacion_cruzada')))\n    frames=graph['temporal_cumulative_frames']\n    if frames:\n        add('acumulado_final',densidades(nodes,frames[-1]['edges'].get('residual_acumulado_BY')))\n    rows=[densidades(nodes,f['edges'].get('residual_local_BH')) for f in graph['temporal_phase_frames']]\n    valid=[r for r in rows if r]\n    if valid:\n        for metric in valid[0]:\n            values=[r[metric] for r in valid if r[metric] is not None]\n            result[f'fase_media/{metric}']=float(np.mean(values)) if values else None\n        result['fase_media/fraccion_fases_con_aristas']=float(np.mean([r['densidad']>0 for r in valid]))\n        result['fase_media/densidad_BY_referencia']=float(np.mean([f['by_reference_count']/(len(nodes)*(len(nodes)-1)/2)\n            for f in graph['temporal_phase_frames'] if f['edges']]))\n    if stats is not None:\n        result['global/media_abs_r']=float(np.mean(np.abs(stats['r'])))\n        result['global/media_r']=float(np.mean(stats['r']))\n    return result\n\n\ndef resumir_individuo(reg, nodes_by_protocol, graphs, raw_summaries, rates):\n    metrics={}\n    for protocol in nodes_by_protocol:\n        nodes=nodes_by_protocol[protocol]\n        metrics[f'{protocol}/tecnica/unidades']=len(nodes)\n        metrics[f'{protocol}/tecnica/tasa_media_hz']=rates[protocol]\n        rows=[raw_summaries[g['condition']] for g in graphs if g['protocol']==protocol]\n        if not rows:\n            continue\n        for key in sorted(set().union(*(r.keys() for r in rows))):\n            values=[r.get(key) for r in rows]\n            # El promedio del protocolo exige TODAS sus condiciones estimables.\n            metrics[f'{protocol}/{key}']=float(np.mean(values)) if all(v is not None for v in values) else None\n        if protocol=='chirp':\n            for graph in graphs:\n                if graph['protocol']=='chirp':\n                    for phase,condition in graph.get('chirp_conditions',{}).items():\n                        for key,value in raw_summaries[phase].items():\n                            metrics[f'chirp_{phase}/{key}']=value\n    chirp_nodes=nodes_by_protocol['chirp']\n    for index in INDICES:\n        cc=clases(chirp_nodes,index);valid=cc>=0\n        vv=[n[index] for n in chirp_nodes if n.get(index) is not None]\n        metrics[f'celular/{index}/media']=float(np.mean(vv)) if vv else None\n        metrics[f'celular/{index}/sin_respuesta']=float(np.mean(~valid))\n        for k in range(3):\n            metrics[f'celular/{index}/fraccion_{k}']=float(np.mean(cc[valid]==k)) if np.any(valid) else None\n    return metrics\n\n\ndef familia(key):\n    \"\"\"Familias exploratorias preespecificadas; BY es el criterio principal.\"\"\"\n    protocol,view,metric=key.split('/')\n    if view=='tecnica':\n        return 'tecnica'\n    if protocol=='celular':\n        return 'principal'\n    if protocol in ('chirp','barras','imagenes') and (\n        metric=='densidad' and view in ('global','acumulado_final','fase_media') or\n        metric=='media_abs_r' and view=='global'):\n        return 'principal'\n    if protocol=='tablero' and view=='cruzada' and metric=='densidad':\n        return 'principal'\n    return 'ampliada'\n","almacenamiento.py":"\"\"\"Escritura atómica: un resultado actual y manifiestos separados de la caché.\"\"\"\nimport hashlib\nimport json\nfrom pathlib import Path\n\n\ndef guardar_json(path, data, pretty=False):\n    path = Path(path)\n    path.parent.mkdir(parents=True, exist_ok=True)\n    temporary = path.with_suffix(path.suffix+'.tmp')\n    temporary.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False,\n                         indent=2 if pretty else None,\n                         separators=None if pretty else (',', ':'))+'\\n')\n    temporary.replace(path)\n\n\ndef sha256(path):\n    with Path(path).open('rb') as stream:\n        return hashlib.file_digest(stream, 'sha256').hexdigest()\n","analisis_web.py":"\"\"\"Entrada del navegador: mismo motor estadístico, sobre métricas o redes procesadas.\"\"\"\nfrom collections import Counter\nfrom datetime import datetime, timezone\nimport json\nimport platform\n\nimport numpy as np\nimport scipy\n\nfrom analisis_grupos import analizar, extraer, LABELS, POPULATIONS, SEED, RESAMPLES, BOOTSTRAPS, CEILING\n\n\ndef ejecutar(input_json, sources_json):\n    request = json.loads(input_json)\n    sources = json.loads(sources_json)\n    if request['tipo'] == 'metricas':\n        samples = request['muestras']\n        contexts, metrics = request['contextos'], request['metricas']\n    else:\n        samples = request['base']['samples']\n        contexts, metrics = extraer(request['base'])\n    individuals = [str(s.get('individuo', reg)).strip().casefold() for reg, s in samples.items()]\n    if len(set(individuals)) != len(individuals):\n        raise ValueError('Hay registros duplicados del mismo individuo en la base procesada.')\n    print('Calculando todos los contrastes e intervalos de confianza…', flush=True)\n    designs, results = analizar(samples, contexts, metrics)\n    summary = dict(planificados=len(results), estimables=sum(r['p'] is not None for r in results),\n        relevantes_005=sum(r['p'] is not None and r['p']\u003c.05 for r in results),\n        ajustados_005=sum(r['p'] is not None and r['q_BH']\u003c.05 for r in results))\n    sources.update(semilla=SEED, permutaciones=RESAMPLES, bootstrap=BOOTSTRAPS, techo=CEILING)\n    output = dict(version=1, estado='vigente', fuentes=sources,\n        fecha_utc=datetime.now(timezone.utc).isoformat(), muestras=samples,\n        grupos=dict(Counter(s['genotipo']+' · '+s['sexo'] for s in samples.values())),\n        contextos=contexts, poblaciones=POPULATIONS, metricas=LABELS, contrastes=designs, resumen=summary,\n        entorno=dict(motor='Python en navegador', python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__),\n        resultados=[r for r in results if r['p'] is not None and r['p']\u003cCEILING])\n    return json.dumps(output, ensure_ascii=False, allow_nan=False, separators=(',', ':'))\n"},"fuentes":{"base":"vacio","codigo":{"analisis_grupos.py":"76cad2dda7680565034b19134fd85d526415570109331a736c24483ea19e0996","metricas_procesadas.py":"e6d5e14a9c5603c9187508515b6c7f5afa265f5ea4edffe64bdbd2a712e95849","set2_metricas.py":"1ece580229ba2c961a199337ee74ce4999382dc1ddc34c0895ae89ff6a8c0431"}},"motor":"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/","firma":"19dd798334a0a060944326d46df931815f2df4dab3344635f433106b8e41855f"}</script>
+<script id="analysis-worker-code" type="text/plain">/* Python y SciPy se ejecutan en este trabajador; la página sigue respondiendo. */
+'use strict';
+let runtime=null;
+const progress=message=>postMessage({tipo:'progreso',mensaje:String(message)});
+self.onmessage=async event=>{
+  try{
+    const config=event.data;
+    if(!runtime){
+      progress('Cargando Python para recalcular en el navegador…');
+      importScripts(config.motor+'pyodide.js');
+      runtime=await loadPyodide({indexURL:config.motor,stdout:progress,stderr:progress});
+      progress('Cargando las herramientas estadísticas…');
+      await runtime.loadPackage(['numpy','scipy'],{messageCallback:()=>{},errorCallback:progress});
+    }
+    runtime.FS.mkdirTree('/laboratorio/scripts');
+    for(const [name,code] of Object.entries(config.modulos))runtime.FS.writeFile('/laboratorio/scripts/'+name,code);
+    const bytes=Uint8Array.from(atob(config.entrada),c=>c.charCodeAt(0));
+    const input=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    runtime.globals.set('_analisis_entrada',input);
+    runtime.globals.set('_analisis_fuentes',JSON.stringify(config.fuentes));
+    const result=await runtime.runPythonAsync(`
+import sys
+if '/laboratorio/scripts' not in sys.path:
+    sys.path.insert(0, '/laboratorio/scripts')
+from analisis_web import ejecutar
+ejecutar(_analisis_entrada, _analisis_fuentes)
+`);
+    postMessage({tipo:'resultado',resultado:JSON.parse(result)});
+  }catch(error){
+    postMessage({tipo:'error',mensaje:error.message||String(error)});
+  }
+};
+</script>
+<script>/* Alternativa al servidor local para un HTML abierto directamente. */
+(function(){
+  'use strict';
+  const configElement=document.getElementById('analysis-browser-config');
+  const workerElement=document.getElementById('analysis-worker-code');
+  if(!configElement||!workerElement)return;
+  const config=JSON.parse(configElement.textContent),storageKey='neuro-analisis-navegador';
+  let worker=null,running=false;
+  function guardado(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+      return saved?.firma===config.firma&&saved.resultado?.estado==='vigente'?saved.resultado:null;
+    }catch(error){return null;}
+  }
+  async function calcular(onProgress=()=>{}){
+    if(running)throw Error('Ya hay un cálculo en curso.');
+    running=true;
+    try{
+      if(!worker){
+        const url=URL.createObjectURL(new Blob([workerElement.textContent],{type:'text/javascript'}));
+        worker=new Worker(url);setTimeout(()=>URL.revokeObjectURL(url),1000);
+      }
+      const result=await new Promise((resolve,reject)=>{
+        worker.onmessage=event=>{
+          const message=event.data;
+          if(message.tipo==='progreso')onProgress(message.mensaje);
+          if(message.tipo==='resultado')resolve(message.resultado);
+          if(message.tipo==='error')reject(Error(message.mensaje));
+        };
+        worker.onerror=event=>{event.preventDefault();reject(Error(event.message||'No se pudo iniciar el cálculo en el navegador.'));};
+        worker.postMessage(config);
+      });
+      try{localStorage.setItem(storageKey,JSON.stringify({firma:config.firma,resultado:result}));}catch(error){/* La consulta sigue disponible si el almacenamiento está deshabilitado. */}
+      return result;
+    }catch(error){
+      worker?.terminate();worker=null;
+      throw Error('No se pudo completar el cálculo en el navegador. Comprueba la conexión para cargar Python y vuelve a intentarlo. '+error.message);
+    }finally{running=false;}
+  }
+  window.NeuroAnalysisBrowser={disponible:typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined',guardado,calcular};
+})();
+</script>
+<script id="analysis-data" type="application/json">{"estado":"sin_base","mensaje":"Importa datos para crear la base procesada."}</script>
+<script>/* Informe de grupos. Se lee un resultado versionado; el cálculo corre en Python local. */
+(function(){
+  'use strict';
+  const comparisons=[['sexo_genotipo','S · Entre sexos dentro de cada genotipo',['S-g']],['sexo','S-G · Entre sexos (global)',['S']],
+    ['genotipo','Comparaciones entre genotipos · G',['G']],
+    ['hembras','Genotipos en hembras · G-H',['G-H']],['machos','Genotipos en machos · G-M',['G-M']],
+    ['interaccion','Interacción sexo × genotipo · I',['I']],['omnibus','Diferencias entre grupos · O',['O']]];
+  const methods={residual_BY:'Residual · BY',correlacion_cruzada:'Correlación cruzada',residual_BH:'Residual · BH, sensibilidad'};
+  function nombreContraste(data,row){
+    const name=data.contrastes[row.contraste].nombre;
+    if(row.rol==='S')return name.replace(/^S · /,'S-G · Entre sexos · ');
+    if(row.rol==='S-g')return 'S · '+name.replace(/^Sexo en /,'Entre sexos en ');
+    return name;
+  }
+  function filtrar(data, filters){
+    if(data.estado!=='vigente')return [];
+    const alpha=Number(filters.alpha);
+    const roles=comparisons.find(([id])=>id===filters.comparison)?.[2];
+    return data.resultados.filter(row=>{
+      const context=data.contextos[row.contexto],population=data.poblaciones[row.poblacion];
+      return Number.isFinite(row.p)&&row.p<alpha&&row.ic95?.length===2&&
+        (!filters.comparison||roles?.includes(row.rol))&&
+        (!filters.index||population.indice===filters.index)&&(!filters.population||row.poblacion===filters.population)&&
+        (!filters.stimulus||context.estimulo===filters.stimulus)&&(!filters.metric||row.metrica===filters.metric)&&
+        (!filters.method||(filters.method==='principal'?!context.sensibilidad:context.metodo===filters.method));
+    }).sort((a,b)=>(filters.order==='asc'?a.p-b.p:b.p-a.p)||a.contexto.localeCompare(b.contexto)||a.contraste-b.contraste);
+  }
+  function csv(data,rows){
+    const lines=[['apartado','contraste','red_indice_categoria','estimulo_condicion','metodo','metrica','n_individuos','n_por_grupo',
+      'p_nominal','efecto','tipo_efecto','IC95_inferior','IC95_superior','q_BH','prueba','resolucion_p','base_sha256','fecha_utc']];
+    for(const r of rows)lines.push([r.rol==='S-g'?'S':r.rol==='S'?'S-G':r.rol,nombreContraste(data,r),data.poblaciones[r.poblacion].nombre,
+      data.contextos[r.contexto].nombre,methods[data.contextos[r.contexto].metodo],data.metricas[r.metrica],r.n,
+      Object.entries(r.n_grupos).map(([k,n])=>k+': '+n).join('; '),r.p,r.efecto,r.rol==='O'?'eta cuadrado':'diferencia de medias',
+      ...r.ic95,r.q_BH,r.prueba,r.resolucion_p,data.fuentes.base,data.fecha_utc]);
+    const cell=value=>'"'+String(value??'').replaceAll('"','""')+'"';
+    return '\ufeff'+lines.map(line=>line.map(cell).join(',')).join('\r\n');
+  }
+  if(typeof module!=='undefined'&&module.exports){module.exports={filtrar,csv};return;}
+  const el=id=>document.getElementById(id);
+  if(!el('analisis'))return;
+  const browserEngine=window.NeuroAnalysisBrowser;
+  let data=browserEngine?.guardado()||JSON.parse(el('analysis-data').textContent),state=null,online=false,busy=false,ownJob=null,failed=false,browserBusy=false;
+  let limit=50;
+  const controlIds=['Alpha','Comparison','Index','Population','Stimulus','Method','Metric','Order'];
+  const fmt=(number,digits=4)=>Number.isFinite(number)?number.toLocaleString('es-CL',{maximumSignificantDigits:digits}):'—';
+  function node(tag,text,className){const element=document.createElement(tag);if(text!==undefined)element.textContent=text;if(className)element.className=className;return element;}
+  function filters(){return Object.fromEntries(controlIds.map(key=>[key.toLowerCase(),el('analysis'+key).value]));}
+  function options(){
+    for(const [id,values] of [['analysisMetric',data.metricas||{}],['analysisPopulation',data.poblaciones||{}]]){
+      const select=el(id),value=select.value;
+      while(select.options.length>1)select.remove(1);
+      for(const [key,item] of Object.entries(values)){
+        if(id==='analysisPopulation'&&el('analysisIndex').value&&item.indice!==el('analysisIndex').value)continue;
+        const option=node('option',typeof item==='string'?item:item.nombre);option.value=key;select.append(option);
+      }
+      select.value=[...select.options].some(option=>option.value===value)?value:'';
+    }
+  }
+  function status(message,error=false){el('analysisStatus').hidden=!message;el('analysisStatus').textContent=message;el('analysisStatus').classList.toggle('error',error);}
+  function buttonState(){
+    busy=browserBusy||Boolean(state?.tarea&&['subiendo','procesando'].includes(state.tarea.estado));
+    el('analysisRun').disabled=(!online&&!browserEngine?.disponible)||busy||data.estado==='sin_base';
+    el('analysisRun').textContent=busy?'Calculando…':'Recalcular análisis';
+  }
+  function table(rows){
+    const scroll=node('div',undefined,'analysis-scroll'),table=node('table'),head=node('thead'),tr=node('tr');
+    for(const title of ['Contraste / métrica','Red / índice / categoría','Estímulo / método','n disponible','p nominal','Efecto','IC95']){
+      const th=node('th',title);th.scope='col';tr.append(th);
+    }
+    head.append(tr);table.append(head);
+    const body=node('tbody');
+    for(const r of rows.slice(0,limit)){
+      const tr=node('tr');tr.dataset.p=String(r.p);tr.dataset.role=r.rol;tr.dataset.population=r.poblacion;
+      const contrast=node('td',data.metricas[r.metrica]);contrast.append(node('small',nombreContraste(data,r)));
+      const stimulus=node('td',data.contextos[r.contexto].nombre);stimulus.append(node('small',methods[data.contextos[r.contexto].metodo]));
+      const n=node('td',String(r.n),'analysis-n');n.append(node('small',Object.entries(r.n_grupos).map(([key,value])=>key+': '+value).join(' · ')));
+      const p=node('td',fmt(r.p));p.title=r.prueba+(r.resolucion_p?' · resolución '+fmt(r.resolucion_p):'');
+      const effect=node('td',(r.rol==='O'?'η² = ':'Δ = ')+fmt(r.efecto));
+      tr.append(contrast,node('td',data.poblaciones[r.poblacion].nombre),stimulus,n,p,effect,node('td','['+r.ic95.map(v=>fmt(v)).join('; ')+']'));
+      body.append(tr);
+    }
+    table.append(body);scroll.append(table);return scroll;
+  }
+  function render(){
+    options();
+    const rows=filtrar(data,filters()),valid=data.estado==='vigente';
+    el('analysisCsv').disabled=!valid||!rows.length;el('analysisPrint').disabled=!valid;
+    el('analysisSummary').replaceChildren();el('analysisResults').replaceChildren();
+    el('analysisSource').textContent=valid?'Base procesada SHA-256: '+data.fuentes.base+' · Cálculo: '+new Date(data.fecha_utc).toLocaleString('es-CL')+' · Semilla: '+data.fuentes.semilla:'';
+    if(!valid){el('analysisSelection').textContent='';status(data.mensaje||'Pulsa Recalcular análisis.');return;}
+    for(const [value,label] of [[Object.keys(data.muestras).length,'individuos en la base'],[data.resumen.planificados,'contrastes planificados'],
+      [data.resumen.estimables,'contrastes estimables'],[rows.length,'resultados relevantes en esta selección'],[data.resumen.ajustados_005,'con q BH < 0,05 · toda la búsqueda']]){
+      const item=node('div');item.append(node('strong',value.toLocaleString('es-CL')),node('span',label));el('analysisSummary').append(item);
+    }
+    const choices=controlIds.filter(k=>k!=='Order').map(k=>el('analysis'+k).selectedOptions[0]?.textContent).filter(Boolean);
+    el('analysisSelection').textContent='Selección: '+choices.join(' · ')+'. Orden por p '+(el('analysisOrder').value==='desc'?'descendente':'ascendente')+'. n = individuos, no células.';
+    if(!busy&&!failed)status('');
+    const title=comparisons.find(([id])=>id===el('analysisComparison').value)?.[1]||'Resultados relevantes';
+    const section=node('section',undefined,'analysis-group');section.id='analysis-table';
+    section.append(node('h3',title),node('p',rows.length+' resultados con p nominal < '+fmt(Number(el('analysisAlpha').value)), 'muted'));
+    if(rows.length){
+        const best=rows.reduce((a,b)=>a.p<=b.p?a:b),globalCount=rows.filter(row=>row.poblacion==='global').length;
+        section.append(node('p',globalCount+' resultados en la red global y '+(rows.length-globalCount)+' en subredes por índice. '+
+          'El menor p nominal de esta selección corresponde a '+data.metricas[best.metrica]+' en '+data.poblaciones[best.poblacion].nombre+
+          ' · '+data.contextos[best.contexto].nombre+' ('+methods[data.contextos[best.contexto].metodo]+'): '+
+          nombreContraste(data,best)+', p = '+fmt(best.p)+', n = '+best.n+', '+(best.rol==='O'?'η²':'Δ')+' = '+fmt(best.efecto)+
+          ', IC95 ['+best.ic95.map(v=>fmt(v)).join('; ')+'].','muted'));
+    }else section.append(node('p','No hay resultados que pasen el filtro en esta selección.'));
+    section.append(table(rows));
+    if(rows.length>limit){
+      const more=node('button','Mostrar los '+rows.length+' resultados','no-print');more.type='button';
+      more.onclick=()=>{limit=rows.length;render();};section.append(more);
+    }
+    el('analysisResults').append(section);
+  }
+  async function api(path,method='GET'){
+    const response=await fetch(path,{method,cache:'no-store',headers:method==='GET'?{}:{'X-Neuro-Token':state?.token||''}});
+    const value=await response.json();if(!response.ok)throw Error(value.error||'No se pudo completar el análisis.');return value;
+  }
+  let completedJob=null;
+  async function connect(){
+    if(browserBusy)return;
+    if(location.protocol==='file:'){online=false;buttonState();return;}
+    try{
+      state=await api('/api/estado');online=true;buttonState();
+      const job=state.tarea;
+      if(busy){
+        status(job.tipo==='analisis'?'Calculando todas las combinaciones sobre la base procesada…':job.mensaje);
+        el('analysisLog').hidden=job.tipo!=='analisis';el('analysisLog').textContent=job.log;
+      }else if(job?.estado==='error'&&job.id===ownJob){
+        failed=true;status(job.mensaje,true);el('analysisLog').textContent=job.log;ownJob=null;
+      }else if(!busy&&completedJob!==(job?.id||'inicial')){
+        completedJob=job?.id||'inicial';failed=false;data=await api('/api/analisis');render();
+      }
+    }catch(error){online=false;buttonState();if(ownJob)status('Se perdió la conexión durante el cálculo. Vuelve a pulsar Recalcular análisis para intentarlo desde el navegador.',true);}
+  }
+  for(const key of controlIds)el('analysis'+key).addEventListener('change',()=>{limit=50;render();});
+  el('analysisRun').onclick=async()=>{
+    if(busy)return;
+    failed=false;el('analysisRun').disabled=true;
+    if(!online&&browserEngine?.disponible){
+      browserBusy=true;buttonState();status('Preparando el cálculo…');
+      el('analysisLog').hidden=false;el('analysisLog').textContent='';
+      try{
+        data=await browserEngine.calcular(message=>{
+          status(message);el('analysisLog').textContent=(el('analysisLog').textContent+'\n'+message).split('\n').slice(-12).join('\n');
+        });
+        render();status('Cálculo completado.');
+      }catch(error){failed=true;status(error.message,true);}
+      finally{browserBusy=false;buttonState();}
+      return;
+    }
+    try{state=await api('/api/analizar','POST');ownJob=state.tarea.id;buttonState();status('Calculando todas las combinaciones sobre la base procesada…');}
+    catch(error){status(error.message,true);buttonState();}
+  };
+  el('analysisCsv').onclick=()=>{
+    const url=URL.createObjectURL(new Blob([csv(data,filtrar(data,filters()))],{type:'text/csv;charset=utf-8'}));
+    const link=node('a');link.href=url;link.download='resultados_relevantes_topologia.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  el('analysisPrint').onclick=()=>{
+    limit=Infinity;
+    render();document.body.classList.add('analysis-print');window.print();
+  };
+  window.addEventListener('afterprint',()=>document.body.classList.remove('analysis-print'));
+  render();connect();setInterval(connect,2500);
+})();
+</script>
+</body></html>
