@@ -4,6 +4,7 @@ import gzip
 import io
 import json
 import shutil
+import sys
 import time
 import importlib.metadata
 from pathlib import Path
@@ -67,7 +68,47 @@ def seleccion(n, method, test):
         fdr_assumption='arbitrary_dependence_with_valid_p' if method=='BY' else 'independence_or_PRDS_unverified')
 
 
-def objetivo(reg, protocol, condition, events, pieces, nodes, chirp_phase=False):
+_PROGRESS_STATE = {'ts': 0.0, 'tty_len': 0}
+
+
+def _limpiar_barra():
+    if _PROGRESS_STATE['tty_len'] and sys.stdout.isatty():
+        sys.stdout.write('\r' + ' ' * _PROGRESS_STATE['tty_len'] + '\r')
+        sys.stdout.flush()
+        _PROGRESS_STATE['tty_len'] = 0
+
+
+def _log(*args, **kwargs):
+    _limpiar_barra()
+    kwargs.setdefault('flush', True)
+    print(*args, **kwargs)
+
+
+def reportar_progreso(pct, etiqueta, t0, force=False):
+    pct = max(0.0, min(100.0, float(pct)))
+    now = time.monotonic()
+    if not force and pct < 100.0 and (now - _PROGRESS_STATE['ts']) < 0.25:
+        return
+    _PROGRESS_STATE['ts'] = now
+    secs = int(max(0.0, now - t0))
+    tiempo = f'{secs // 60:02d}:{secs % 60:02d}'
+    if sys.stdout.isatty():
+        filled = int(round(20 * pct / 100.0))
+        bar = '█' * filled + '░' * (20 - filled)
+        line = f'\r[{bar}] {int(round(pct)):3d}% · {etiqueta} · {tiempo}'
+        pad = max(0, _PROGRESS_STATE['tty_len'] - len(line) + 1)
+        sys.stdout.write(line + (' ' * pad))
+        if pct >= 100.0:
+            sys.stdout.write('\n')
+            _PROGRESS_STATE['tty_len'] = 0
+        else:
+            _PROGRESS_STATE['tty_len'] = len(line) - 1
+        sys.stdout.flush()
+    else:
+        print(f'PROGRESO {pct:.1f} {etiqueta} · {tiempo}', flush=True)
+
+
+def objetivo(reg, protocol, condition, events, pieces, nodes, chirp_phase=False, on_progress=None):
     t=time.monotonic();n=len(nodes)
     segments=segmentos_eventos(events,protocol)
     intervals=[[s['analysis_start'],s['analysis_end']] for s in segments]
@@ -75,7 +116,7 @@ def objetivo(reg, protocol, condition, events, pieces, nodes, chirp_phase=False)
         analysis_intervals=intervals,static={},static_pending=False,reasons={},frames=[],
         exposure=round(sum(len(X)*.02 for X in pieces),8),analysis_contract=CONTRACT,
         reference=dict(type='prefix_phase_trial_mean',trials=len(pieces),analysis_intervals=intervals))
-    cumulative,local=inferir_series(segments,pieces,[node['id'] for node in nodes],SCRATCH/reg)
+    cumulative,local=inferir_series(segments,pieces,[node['id'] for node in nodes],SCRATCH/reg,on_progress=on_progress)
     graph.update(temporal_cumulative_frames=cumulative,temporal_phase_frames=local)
     stats,reference,reason=calcular_prefijo(segments,pieces,len(pieces)-1)
     graph['reference']=reference
@@ -113,13 +154,30 @@ def objetivo(reg, protocol, condition, events, pieces, nodes, chirp_phase=False)
             lags_ms=list(range(-100,101,20)),lag_correction='Bonferroni_11')
     compartir_resultado_final(graph)
     summary=resumen_grafo(graph,nodes,None if reason else stats)
-    print(reg,protocol,condition,'global',len(graph['static'].get('residual_BY',[])),
+    _log(reg,protocol,condition,'global',len(graph['static'].get('residual_BY',[])),
         'fases',sum(bool(f['edges'].get('residual_local_BH')) for f in local),
-        f'{time.monotonic()-t:.1f}s',flush=True)
+        f'{time.monotonic()-t:.1f}s')
     return graph,summary
 
 
+def _peso_condiciones(selected_reg):
+    total = 0
+    for protocol, events in selected_reg.items():
+        if protocol == 'barras':
+            total += len(events)
+        else:
+            total += len(events)
+            if protocol == 'chirp':
+                for phase in ('ON', 'OFF', 'FREQ', 'AMP'):
+                    total += sum(1 for e in events if e['row']['subevent_name'] == phase)
+    return max(1, total)
+
+
 def ejecutar(only=None):
+    t0=time.monotonic()
+    _PROGRESS_STATE['ts'] = 0.0
+    _PROGRESS_STATE['tty_len'] = 0
+    reportar_progreso(0.0,'Preparando entradas...',t0,force=True)
     samples,selected,inventory,annotations,exposure=preparar()
     code={name:sha256(Path(__file__).with_name(name)) for name in CODE_FILES}
     versions={name:importlib.metadata.version(name) for name in ('numpy','scipy','h5py')}
@@ -133,10 +191,12 @@ def ejecutar(only=None):
         guardar_json(OUT/'plan.json',plan,pretty=True)
     if only and not set(only) <= samples.keys():
         raise ValueError('Individuos desconocidos: '+str(set(only)-samples.keys()))
+    target_regs=[reg for reg in samples if not only or reg in only]
+    total_regs=max(1,len(target_regs))
     all_results=[]
-    for reg in samples:
-        if only and reg not in only:
-            continue
+    for idx_reg,reg in enumerate(target_regs):
+        base_pct=92.0*idx_reg/total_regs
+        span_pct=92.0/total_regs
         dest=OUT/'individuos'/f'{reg}.json.gz'
         try:
             fingerprint=json.loads(dest.with_suffix('.sha256.json').read_text())
@@ -144,8 +204,11 @@ def ejecutar(only=None):
         except (OSError,ValueError,KeyError,EOFError):
             result={}
         if result.get('signature')==signatures[reg]:
-            print('Checkpoint verificado',reg,flush=True)
+            _log('Checkpoint verificado',reg)
+            reportar_progreso(base_pct+span_pct,f'{reg} · checkpoint verificado',t0,force=True)
             all_results.append(result);continue
+        total_cuts=_peso_condiciones({p:selected[reg,p] for p in PROTOCOLS})
+        done_cuts=0
         nodes_by_protocol={};graphs=[];summaries={};rates={};stimuli={}
         chirp=leer(reg,'chirp');ii=indices(chirp,annotations[reg,'chirp'])
         for protocol in PROTOCOLS:
@@ -164,13 +227,24 @@ def ejecutar(only=None):
             names=sorted({e['row']['extra_description'] for e in events}) if protocol=='barras' else ['completo']
             for name in names:
                 ids=[k for k,e in enumerate(events) if protocol!='barras' or e['row']['extra_description']==name]
-                graph,summary=objetivo(reg,protocol,name,[events[k] for k in ids],[pieces[k] for k in ids],nodes)
+                cond_cuts=max(1,len(ids))
+                def make_cb(p_name, c_name, base_c, n_c):
+                    def _cb(done_i, total_i):
+                        frac=(base_c+n_c*(done_i/max(1,total_i)))/total_cuts
+                        reportar_progreso(base_pct+span_pct*frac,f'{reg} · {p_name} {c_name} ({done_i}/{total_i} cortes)',t0,force=(done_i==total_i))
+                    return _cb
+                reportar_progreso(base_pct+span_pct*(done_cuts/total_cuts),f'{reg} · {protocol} {name} (0/{cond_cuts} cortes)',t0,force=True)
+                graph,summary=objetivo(reg,protocol,name,[events[k] for k in ids],[pieces[k] for k in ids],nodes,on_progress=make_cb(protocol,name,done_cuts,cond_cuts))
+                done_cuts+=cond_cuts
                 graphs.append(graph);summaries[name if protocol=='barras' else protocol]=summary
                 if protocol=='chirp':
                     graph['chirp_conditions']={}
                     for phase in ('ON','OFF','FREQ','AMP'):
                         ids=[k for k,e in enumerate(events) if e['row']['subevent_name']==phase]
-                        target,summary=objetivo(reg,protocol,phase,[events[k] for k in ids],[pieces[k] for k in ids],nodes,True)
+                        p_cuts=max(1,len(ids))
+                        reportar_progreso(base_pct+span_pct*(done_cuts/total_cuts),f'{reg} · chirp {phase} (0/{p_cuts} cortes)',t0,force=True)
+                        target,summary=objetivo(reg,protocol,phase,[events[k] for k in ids],[pieces[k] for k in ids],nodes,True,on_progress=make_cb('chirp',phase,done_cuts,p_cuts))
+                        done_cuts+=p_cuts
                         graph['chirp_conditions'][phase]=target;summaries[phase]=summary
         mapped={g['condition']:summaries[g['condition'] if g['protocol']=='barras' else g['protocol']] for g in graphs}
         # Las condiciones 'completo' se repiten entre protocolos: pasar claves únicas.
@@ -189,8 +263,10 @@ def ejecutar(only=None):
         guardar_gz(dest,result)
         shutil.rmtree(SCRATCH/reg,ignore_errors=True)
         all_results.append(result)
-        print('GUARDADO',reg,'métricas',len(metrics),'MB',round(dest.stat().st_size/1e6,2),flush=True)
+        _log('GUARDADO',reg,'métricas',len(metrics),'MB',round(dest.stat().st_size/1e6,2))
+        reportar_progreso(base_pct+span_pct,f'{reg} · guardado',t0,force=True)
     if len(all_results)==len(samples):
+        reportar_progreso(92.0,'Guardando base procesada...',t0,force=True)
         payload=dict(version=15,samples=samples,nodes={r['reg']:r['nodes'] for r in all_results},
             graphs=[g for r in all_results for g in r['graphs']],pilot={},
             stimuli={r['reg']:r['stimuli'] for r in all_results},config=dict(
@@ -203,10 +279,13 @@ def ejecutar(only=None):
                 static_test='conditional_prefix_residual_covariance',metadata_source=str(META.relative_to(ROOT))))
         configurar(payload)
         guardar_gz(OUT/'explorador.json.gz',payload)
+        reportar_progreso(94.0,'Calculando comparaciones estadísticas...',t0,force=True)
         from analisis_grupos import ejecutar as analizar_grupos
         analizar_grupos()
+        reportar_progreso(97.0,'Ensamblando interfaz HTML...',t0,force=True)
         from ensamblar import ensamblar
         ensamblar()
+    reportar_progreso(100.0,'Completado',t0,force=True)
 
 
 if __name__=='__main__':

@@ -27,7 +27,7 @@
 <main>
 <section class="card" id="importar"><details style="border:0;margin:0;padding:0"><summary>Importar datos a la base procesada</summary>
 <p>Selecciona la carpeta completa de una preparación, por ejemplo <code>MR-0674</code>, con <code>sorting/</code>, <code>sync/</code> y su CSV de coordenadas. También se aceptan los nueve archivos normalizados.</p>
-<p class="notice info" id="importConnection" role="status">Para importar, abre el acceso <strong>Abrir laboratorio.desktop</strong> de esta carpeta. El laboratorio se inicia y abre la página automáticamente. Desde aquí podrás seleccionar la carpeta y procesarla.</p>
+<p class="notice info" id="importConnection" role="status">Para importar, inicia el servidor local ejecutando <strong>abrir_laboratorio.sh</strong> (Linux/macOS) o haciendo doble clic en <strong>abrir_laboratorio.bat</strong> (Windows), o mediante <code>python3 laboratorio.py servir</code>. El laboratorio se inicia y abre la página automáticamente.</p>
 <form id="importForm">
 <label class="filebox">Carpeta de la preparación<input id="importFolder" type="file" webkitdirectory directory multiple aria-describedby="importFilesNote"></label>
 <p class="muted" id="importFilesNote">Se copiarán sólo cuatro HDF5, cuatro CSV de eventos originales y un CSV de coordenadas. Los originales de la carpeta seleccionada se conservan.</p>
@@ -46,7 +46,7 @@
 <p id="importPreviewNote" class="muted" role="status"></p><div class="scroll" id="importPreview" hidden></div>
 <div class="controls" style="margin-top:1rem"><button id="importSubmit" class="primary" type="submit" disabled>Importar y procesar</button><button id="importRecalculate" type="button" disabled>Recalcular base</button><button id="importReconnect" type="button">Volver a conectar</button><button id="importCancel" type="button" hidden>Cancelar transferencia</button><button id="importReload" class="primary" type="button" hidden>Cargar resultados actualizados</button><button id="importClose" type="button" hidden>Cerrar laboratorio</button></div>
 </form>
-<div id="importTask" hidden style="margin-top:1rem"><p id="importStatus" role="status" aria-live="polite"></p><progress id="importProgress" class="full" aria-label="Progreso de importación"></progress><details><summary>Detalle del procesamiento</summary><pre id="importLog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto"></pre></details></div>
+<div id="importTask" hidden style="margin-top:1rem"><p id="importStatus" role="status" aria-live="polite"></p><progress id="importProgress" class="full" aria-label="Progreso de importación"></progress><p id="importPercent" class="muted" style="margin:.25rem 0 .4rem;font-variant-numeric:tabular-nums"></p><details><summary>Detalle del procesamiento</summary><pre id="importLog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto"></pre></details></div>
 <p class="muted">La importación valida tiempos, protocolos e identidad, registra los archivos y recalcula redes, tablas y HTML. Puede tardar varios minutos y requerir recalcular otras muestras si cambia la exposición común. Los informes históricos conservan su cohorte original.</p>
 </details></section>
 <section class="card" id="red"><div class="sectiontitle"><h2>Explorar la red</h2><span class="badge" id="sampleBadge"></span></div>
@@ -715,7 +715,7 @@ function refreshColor(){const key=$('colorIndex').value;[$('low').value,$('high'
 $('colorIndex').onchange=refreshColor;$('colorMode').onchange=()=>{draw();renderCategories();};
 for(const id of ['low','high'])$(id).oninput=()=>{const low=Number($('low').value),high=Number($('high').value);if($('low').value===''||$('high').value===''||!Number.isFinite(low)||!Number.isFinite(high)||low< -1||high>1||low>=high){$('cutError').textContent='Usa −1 ≤ corte inferior < corte superior ≤ 1.';return;}$('cutError').textContent='';cuts[$('colorIndex').value]=[low,high];draw();renderCategories();};
 $('exportEdges').onclick=exportEdges;$('exportEdgeTypes').onclick=exportEdgeTypeDensities;$('exportSession').onclick=()=>download('configuracion_explorador.json',JSON.stringify(session(),null,2));
-if(Object.keys(DATA.samples).length){rebuildConditions();refreshColor();}else{$('methodNote').textContent='Base sin preparaciones cargadas. Inicia el laboratorio local (Abrir laboratorio o python3 laboratorio.py servir) e importa tus datos en "Importar datos a la base procesada".';}
+if(Object.keys(DATA.samples).length){rebuildConditions();refreshColor();}else{$('methodNote').textContent='Base sin preparaciones cargadas. Inicia el laboratorio local (abrir_laboratorio.sh en Linux/macOS, abrir_laboratorio.bat en Windows o python3 laboratorio.py servir) e importa tus datos en "Importar datos a la base procesada".';}
 </script>
 <script>'use strict';
 // Selección verificable antes de transferir: nunca se envía el resto de la carpeta.
@@ -801,9 +801,25 @@ if(typeof module!=='undefined'&&module.exports){
       if(job){
         message(job.mensaje,job.estado==='error');
         el('importLog').textContent=job.log;
-        progress.hidden=!['subiendo','procesando'].includes(job.estado);
-        if(job.estado==='procesando')progress.removeAttribute('value');
+        if(job.estado==='completo'){
+          progress.hidden=false;progress.max=100;progress.value=100;
+          el('importPercent').textContent='100% · Completado';
+        }else if(job.estado==='procesando'){
+          progress.hidden=false;
+          if(typeof job.progreso==='number'){
+            progress.max=100;progress.value=job.progreso;
+            el('importPercent').textContent=`${Math.round(job.progreso)}%${job.etapa?` · ${job.etapa}`:''}`;
+          }else{
+            progress.removeAttribute('value');
+            el('importPercent').textContent=job.etapa||'Procesando…';
+          }
+        }else{
+          progress.hidden=job.estado!=='subiendo';
+          if(job.estado!=='subiendo')el('importPercent').textContent='';
+        }
         el('importReload').hidden=job.estado!=='completo';
+      }else{
+        el('importPercent').textContent='';
       }
       controls();
     }
@@ -816,7 +832,7 @@ if(typeof module!=='undefined'&&module.exports){
       try{render(await api('/api/estado'));pollLater();}
       catch(error){
         available=false;controls();
-        el('importConnection').textContent='El laboratorio está desconectado. Vuelve a abrir «Abrir laboratorio.desktop» para continuar desde la página.';
+        el('importConnection').textContent='El laboratorio está desconectado. Vuelve a ejecutar «abrir_laboratorio.sh» (Linux/macOS) o «abrir_laboratorio.bat» (Windows) para continuar desde la página.';
         if(job){message('Se perdió la conexión. El cálculo puede seguir activo; vuelve a conectar para consultar su estado.',true);timer=setTimeout(connect,3000);}
       }
     }
@@ -854,14 +870,17 @@ if(typeof module!=='undefined'&&module.exports){
       transferring=true;controls();clearTimeout(timer);
       try{
         el('importReload').hidden=true;progress.hidden=false;progress.removeAttribute('value');
+        el('importPercent').textContent='Comprobando duplicados…';
         message('Comprobando si los datos ya existen…');
         metadata.huellas=await calcularHuellas(selected,name=>message(`Comprobando duplicados: ${name}`));
         const data=await api('/api/importar','POST',metadata);created=data.tarea.id;render(data);
         progress.hidden=false;progress.max=9;progress.value=0;
+        el('importPercent').textContent='Subiendo 0/9 (0%)';
         for(const [i,entry] of selected.entries()){
           message(`Transfiriendo ${i+1}/9: ${entry.file.name}`);
           await api(`/api/archivo?tarea=${created}&nombre=${encodeURIComponent(entry.name)}`,'PUT',entry.file);
           progress.value=i+1;
+          el('importPercent').textContent=`Subiendo ${i+1}/9 (${Math.round((i+1)*100/9)}%)`;
         }
         render(await api(`/api/procesar?tarea=${created}`,'POST',{}));
       }catch(error){
@@ -872,7 +891,7 @@ if(typeof module!=='undefined'&&module.exports){
               ?await api(`/api/importar?tarea=${created}`,'DELETE'):current);
           }catch(ignored){/* Volver a consultar el estado si se perdió la conexión. */}
         }
-        message(error.message,true);progress.hidden=true;
+        message(error.message,true);progress.hidden=true;el('importPercent').textContent='';
       }finally{transferring=false;controls();pollLater();}
     });
     el('importRecalculate').addEventListener('click',async()=>{
@@ -893,8 +912,8 @@ if(typeof module!=='undefined'&&module.exports){
       try{
         await api('/api/cerrar','POST',{});
         clearTimeout(timer);available=false;job=null;controls();
-        el('importReload').hidden=true;progress.hidden=true;
-        el('importConnection').textContent='Laboratorio cerrado. Para volver a importar, abre «Abrir laboratorio.desktop».';
+        el('importReload').hidden=true;progress.hidden=true;el('importPercent').textContent='';
+        el('importConnection').textContent='Laboratorio cerrado. Para volver a importar, ejecuta «abrir_laboratorio.sh» (Linux/macOS) o «abrir_laboratorio.bat» (Windows).';
         message('Puedes cerrar esta pestaña. Los resultados quedaron guardados.');
       }catch(error){message(error.message,true);}
     });

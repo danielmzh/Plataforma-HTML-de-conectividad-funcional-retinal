@@ -27,7 +27,7 @@
 <main>
 <section class="card" id="importar"><details style="border:0;margin:0;padding:0"><summary>Importar datos a la base procesada</summary>
 <p>Selecciona la carpeta completa de una preparación, por ejemplo <code>MR-0674</code>, con <code>sorting/</code>, <code>sync/</code> y su CSV de coordenadas. También se aceptan los nueve archivos normalizados.</p>
-<p class="notice info" id="importConnection" role="status">Para importar, abre el acceso <strong>Abrir laboratorio.desktop</strong> de esta carpeta. El laboratorio se inicia y abre la página automáticamente. Desde aquí podrás seleccionar la carpeta y procesarla.</p>
+<p class="notice info" id="importConnection" role="status">Para importar, inicia el servidor local ejecutando <strong>abrir_laboratorio.sh</strong> (Linux/macOS) o haciendo doble clic en <strong>abrir_laboratorio.bat</strong> (Windows), o mediante <code>python3 laboratorio.py servir</code>. El laboratorio se inicia y abre la página automáticamente.</p>
 <form id="importForm">
 <label class="filebox">Carpeta de la preparación<input id="importFolder" type="file" webkitdirectory directory multiple aria-describedby="importFilesNote"></label>
 <p class="muted" id="importFilesNote">Se copiarán sólo cuatro HDF5, cuatro CSV de eventos originales y un CSV de coordenadas. Los originales de la carpeta seleccionada se conservan.</p>
@@ -46,7 +46,7 @@
 <p id="importPreviewNote" class="muted" role="status"></p><div class="scroll" id="importPreview" hidden></div>
 <div class="controls" style="margin-top:1rem"><button id="importSubmit" class="primary" type="submit" disabled>Importar y procesar</button><button id="importRecalculate" type="button" disabled>Recalcular base</button><button id="importReconnect" type="button">Volver a conectar</button><button id="importCancel" type="button" hidden>Cancelar transferencia</button><button id="importReload" class="primary" type="button" hidden>Cargar resultados actualizados</button><button id="importClose" type="button" hidden>Cerrar laboratorio</button></div>
 </form>
-<div id="importTask" hidden style="margin-top:1rem"><p id="importStatus" role="status" aria-live="polite"></p><progress id="importProgress" class="full" aria-label="Progreso de importación"></progress><details><summary>Detalle del procesamiento</summary><pre id="importLog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto"></pre></details></div>
+<div id="importTask" hidden style="margin-top:1rem"><p id="importStatus" role="status" aria-live="polite"></p><progress id="importProgress" class="full" aria-label="Progreso de importación"></progress><p id="importPercent" class="muted" style="margin:.25rem 0 .4rem;font-variant-numeric:tabular-nums"></p><details><summary>Detalle del procesamiento</summary><pre id="importLog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto"></pre></details></div>
 <p class="muted">La importación valida tiempos, protocolos e identidad, registra los archivos y recalcula redes, tablas y HTML. Puede tardar varios minutos y requerir recalcular otras muestras si cambia la exposición común. Los informes históricos conservan su cohorte original.</p>
 </details></section>
 <section class="card" id="red"><div class="sectiontitle"><h2>Explorar la red</h2><span class="badge" id="sampleBadge"></span></div>

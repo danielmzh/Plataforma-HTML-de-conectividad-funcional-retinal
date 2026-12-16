@@ -82,9 +82,25 @@ if(typeof module!=='undefined'&&module.exports){
       if(job){
         message(job.mensaje,job.estado==='error');
         el('importLog').textContent=job.log;
-        progress.hidden=!['subiendo','procesando'].includes(job.estado);
-        if(job.estado==='procesando')progress.removeAttribute('value');
+        if(job.estado==='completo'){
+          progress.hidden=false;progress.max=100;progress.value=100;
+          el('importPercent').textContent='100% · Completado';
+        }else if(job.estado==='procesando'){
+          progress.hidden=false;
+          if(typeof job.progreso==='number'){
+            progress.max=100;progress.value=job.progreso;
+            el('importPercent').textContent=`${Math.round(job.progreso)}%${job.etapa?` · ${job.etapa}`:''}`;
+          }else{
+            progress.removeAttribute('value');
+            el('importPercent').textContent=job.etapa||'Procesando…';
+          }
+        }else{
+          progress.hidden=job.estado!=='subiendo';
+          if(job.estado!=='subiendo')el('importPercent').textContent='';
+        }
         el('importReload').hidden=job.estado!=='completo';
+      }else{
+        el('importPercent').textContent='';
       }
       controls();
     }
@@ -97,7 +113,7 @@ if(typeof module!=='undefined'&&module.exports){
       try{render(await api('/api/estado'));pollLater();}
       catch(error){
         available=false;controls();
-        el('importConnection').textContent='El laboratorio está desconectado. Vuelve a abrir «Abrir laboratorio.desktop» para continuar desde la página.';
+        el('importConnection').textContent='El laboratorio está desconectado. Vuelve a ejecutar «abrir_laboratorio.sh» (Linux/macOS) o «abrir_laboratorio.bat» (Windows) para continuar desde la página.';
         if(job){message('Se perdió la conexión. El cálculo puede seguir activo; vuelve a conectar para consultar su estado.',true);timer=setTimeout(connect,3000);}
       }
     }
@@ -135,14 +151,17 @@ if(typeof module!=='undefined'&&module.exports){
       transferring=true;controls();clearTimeout(timer);
       try{
         el('importReload').hidden=true;progress.hidden=false;progress.removeAttribute('value');
+        el('importPercent').textContent='Comprobando duplicados…';
         message('Comprobando si los datos ya existen…');
         metadata.huellas=await calcularHuellas(selected,name=>message(`Comprobando duplicados: ${name}`));
         const data=await api('/api/importar','POST',metadata);created=data.tarea.id;render(data);
         progress.hidden=false;progress.max=9;progress.value=0;
+        el('importPercent').textContent='Subiendo 0/9 (0%)';
         for(const [i,entry] of selected.entries()){
           message(`Transfiriendo ${i+1}/9: ${entry.file.name}`);
           await api(`/api/archivo?tarea=${created}&nombre=${encodeURIComponent(entry.name)}`,'PUT',entry.file);
           progress.value=i+1;
+          el('importPercent').textContent=`Subiendo ${i+1}/9 (${Math.round((i+1)*100/9)}%)`;
         }
         render(await api(`/api/procesar?tarea=${created}`,'POST',{}));
       }catch(error){
@@ -153,7 +172,7 @@ if(typeof module!=='undefined'&&module.exports){
               ?await api(`/api/importar?tarea=${created}`,'DELETE'):current);
           }catch(ignored){/* Volver a consultar el estado si se perdió la conexión. */}
         }
-        message(error.message,true);progress.hidden=true;
+        message(error.message,true);progress.hidden=true;el('importPercent').textContent='';
       }finally{transferring=false;controls();pollLater();}
     });
     el('importRecalculate').addEventListener('click',async()=>{
@@ -174,8 +193,8 @@ if(typeof module!=='undefined'&&module.exports){
       try{
         await api('/api/cerrar','POST',{});
         clearTimeout(timer);available=false;job=null;controls();
-        el('importReload').hidden=true;progress.hidden=true;
-        el('importConnection').textContent='Laboratorio cerrado. Para volver a importar, abre «Abrir laboratorio.desktop».';
+        el('importReload').hidden=true;progress.hidden=true;el('importPercent').textContent='';
+        el('importConnection').textContent='Laboratorio cerrado. Para volver a importar, ejecuta «abrir_laboratorio.sh» (Linux/macOS) o «abrir_laboratorio.bat» (Windows).';
         message('Puedes cerrar esta pestaña. Los resultados quedaron guardados.');
       }catch(error){message(error.message,true);}
     });

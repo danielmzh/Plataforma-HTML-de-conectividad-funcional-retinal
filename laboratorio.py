@@ -110,7 +110,7 @@ def exportar(args):
     dest = args.destino.expanduser().resolve()
     if dest.exists() or dest.is_relative_to(ROOT):
         raise ValueError('Usa una carpeta nueva fuera de proyecto_html')
-    paths = ['laboratorio.py', 'abrir_laboratorio.py', 'Abrir laboratorio.desktop',
+    paths = ['laboratorio.py', 'abrir_laboratorio.py', 'abrir_laboratorio.sh', 'abrir_laboratorio.bat',
              'README.md', 'requirements.txt', '.gitignore',
              'entradas.json', 'src', 'index.html', 'informe_actual', 'ejemplos',
              '.github', 'docs/formato.md', 'datos/set2/explorador.json.gz',

@@ -25,8 +25,9 @@ Al abrir **[index.html](index.html)** por primera vez aparece la plataforma vac�
 ### Opción A: Importar desde la página web (sin usar consola)
 
 1. Inicia el laboratorio local:
-   - **En Linux**: haz doble clic en **[Abrir laboratorio.desktop](Abrir%20laboratorio.desktop)** (la primera vez elige *Permitir ejecutar* o *Confiar y ejecutar*).
-   - **En cualquier sistema operativo (Linux, macOS o Windows)**: ejecuta desde la raíz del proyecto:
+   - **En Linux / macOS**: ejecuta `./abrir_laboratorio.sh` en terminal (o clic derecho → *Ejecutar como un programa* en Linux).
+   - **En Windows**: haz doble clic en **[abrir_laboratorio.bat](abrir_laboratorio.bat)**.
+   - **Alternativa directa en cualquier sistema operativo**: ejecuta desde la raíz del proyecto:
      ```bash
      python3 laboratorio.py servir
      ```
@@ -173,7 +174,8 @@ python3 laboratorio.py html               # Reconstruye index.html desde los res
 ├── index.html                  # Plataforma interactiva autocontenida (vacía por defecto hasta importar datos)
 ├── laboratorio.py              # CLI principal (servir, agregar, actualizar, validar, analizar, html)
 ├── abrir_laboratorio.py        # Lanzador del servidor local
-├── Abrir laboratorio.desktop   # Acceso directo de escritorio en Linux
+├── abrir_laboratorio.sh        # Lanzador directo para Linux y macOS
+├── abrir_laboratorio.bat       # Lanzador directo para Windows (doble clic)
 ├── requirements.txt            # Dependencias Python
 ├── scripts/                    # Módulos Python de procesamiento, métricas, estadística y servidor local
 └── src/                        # Plantilla HTML/JS de la interfaz

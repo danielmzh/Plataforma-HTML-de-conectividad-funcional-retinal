@@ -37,7 +37,7 @@ def seleccion(n, count, mode):
                 retrospective=True)
 
 
-def inferir_series(segments, pieces, units, cache_root=CACHE):
+def inferir_series(segments, pieces, units, cache_root=CACHE, on_progress=None):
     if not segments or len(segments) != len(pieces):
         raise ValueError('Fases y actividad incompatibles')
     n = len(units)
@@ -68,6 +68,8 @@ def inferir_series(segments, pieces, units, cache_root=CACHE):
             local_cache.put_arrays('local_residual', task, result)
             local_cache.put('local_residual', task, meta)
         local.append(result); local_meta.append(meta)
+        if on_progress is not None:
+            on_progress(index + 1, len(segments))
 
     def adjusted(stats, method='by'):
         ps = np.stack([r['p'] for r in stats])

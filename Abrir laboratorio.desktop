@@ -1,9 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Type=Application
-Name=Abrir laboratorio
-Comment=Importar datos y explorar las redes de retina
-Exec=python3 -c "import pathlib,runpy,sys,urllib.parse; p=urllib.parse.unquote(urllib.parse.urlsplit(sys.argv[1]).path); sys.argv=[str(pathlib.Path(p).with_name('abrir_laboratorio.py'))]; runpy.run_path(sys.argv[0],run_name='__main__')" %k
-Icon=applications-science
-Terminal=false
-Categories=Science;

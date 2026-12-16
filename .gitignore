@@ -1,8 +1,9 @@
-/datos/cache/
-/pruebas/reportes/
-__pycache__/
-*.tmp
-/.venv/
+/datos/
+/entradas.json
+/informe_actual/
+/informe_set2/
 /.work/
-/datos/originales/
+/.venv/
+__pycache__/
 *.py[cod]
+*.tmp

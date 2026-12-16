@@ -148,6 +148,8 @@ class Importador:
             self.job = dict(id=secrets.token_hex(12), muestra=data.get('id'),
                             tipo='analisis' if analizar else 'base',
                             estado='procesando' if recalcular else 'subiendo', registrada=False,
+                            progreso=0.0 if recalcular else None,
+                            etapa=('Analizando la base procesada.' if analizar else 'Iniciando recálculo...') if recalcular else None,
                             mensaje=('Analizando la base procesada.' if analizar else 'Recalculando la base.')
                             if recalcular else 'Transfiriendo los nueve archivos de entrada.')
             self.touched = time.monotonic()
@@ -200,7 +202,9 @@ class Importador:
                 self.job.update(estado='duplicado', mensaje=str(exc))
                 self.limpiar()
                 raise
-            self.job.update(estado='procesando', mensaje='Validando e incorporando la muestra.')
+            self.job.update(estado='procesando', progreso=0.0,
+                            etapa='Validando e incorporando la muestra...',
+                            mensaje='Validando e incorporando la muestra.')
             self.ejecutar_async(True)
 
     def cancelar(self, job_id):
@@ -223,8 +227,22 @@ class Importador:
         with subprocess.Popen(command, cwd=self.root, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
             for line in process.stdout:
+                text = line.rstrip()
+                if text.startswith('PROGRESO '):
+                    parts = text.split(' ', 2)
+                    if len(parts) >= 2:
+                        try:
+                            pct = float(parts[1])
+                        except ValueError:
+                            pct = None
+                        if pct is not None:
+                            with self.lock:
+                                if self.job is not None:
+                                    self.job['progreso'] = max(0.0, min(100.0, pct))
+                                    self.job['etapa'] = (parts[2] if len(parts) > 2 else '')[:300]
+                            continue
                 with self.lock:
-                    self.lines.append(line.rstrip()[:2000])
+                    self.lines.append(text[:2000])
             if process.wait() != 0:
                 raise ValueError('El procesamiento se detuvo. Revisa el detalle del error.')
 
@@ -240,7 +258,9 @@ class Importador:
                     args += ['--edad', str(d['edad'])]
                 self.comando(*args)
                 with self.lock:
-                    self.job.update(registrada=True, mensaje='Muestra validada. Recalculando redes, tablas y HTML.')
+                    self.job.update(registrada=True, progreso=2.0,
+                                    etapa='Muestra validada. Iniciando cálculo de redes...',
+                                    mensaje='Muestra validada. Recalculando redes, tablas y HTML.')
             if self.job.get('tipo') == 'analisis':
                 self.comando('analizar', '--forzar')
                 message = 'Informe de grupos actualizado desde la base procesada.'
@@ -254,7 +274,8 @@ class Importador:
         finally:
             with self.lock:
                 self.limpiar()
-                self.job.update(estado=status, mensaje=message)
+                extra = {'progreso': 100.0, 'etapa': 'Completado'} if status == 'completo' else {}
+                self.job.update(estado=status, mensaje=message, **extra)
 
 
 class Handler(SimpleHTTPRequestHandler):
